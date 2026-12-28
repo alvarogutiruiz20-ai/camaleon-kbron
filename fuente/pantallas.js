@@ -42,8 +42,9 @@ const puertas=c=>`<div class="pu ${c}"><i></i><i></i></div>`;
 
 /* ── Pantallas: cada una devuelve [clase, trozos…]. Solo se cambia el trozo que es distinto ── */
 const V={
-inicio(){const g=disco.lee("mesa"),s=g&&Date.now()-g.k<216e5;return["cover",`<div id="h-kb"></div>`,`<h1><span>Camaleón</span><b>Kbron</b></h1>`,
- pie(s?tabla("Seguir la partida","sigue"):"",tabla("Modo amigos","nueva:amigos"),tabla("Modo familia","nueva:familia"),txt("Cómo se juega","ve:reglas"))]},
+inicio(){if(location.pathname==="/w")return["cover",`<div id="h-kb"></div>`,`<h1><span>Camaleón</span><b>Kbron</b></h1>`,`<p class="c">Ya estás fuera. Si quieres volver a entrar, escanea otra vez el QR.</p>`];
+ const g=disco.lee("mesa"),s=g&&Date.now()-g.k<216e5;return["cover",`<div id="h-kb"></div>`,`<h1><span>Camaleón</span><b>Kbron</b></h1>`,
+ pie(s?tabla("Seguir la partida","sigue"):"",s?txt("Cancelar esa partida","borra"):"",tabla("Modo amigos","nueva:amigos"),tabla("Modo familia","nueva:familia"),txt("Cómo se juega","ve:reglas"))]},
 crear(){const f=modo==="familia";return["",cab(f?"Modo familia":"Modo amigos",""),`<p>${f?"Preguntas graciosas, puntos y ni una palabrota. El camaleón ha apagado el puro.":"Preguntas anónimas, caras prestadas y un polígrafo. Lo que salga aquí se queda aquí."}</p>`,
  hoja(`<h3>¿Quién entra?</h3>${nombreIn()}${retrato()}`,"alta"),APP?`<div class="caj">${sw("wifi","Jugar sin internet","Este móvil conecta a los demás por wifi. Tenéis que estar todos en la misma, o en la zona wifi de este móvil.")}</div>`:"",
  pie(tabla("Abrir el saloon","crea"),txt("Volver","ve:inicio"))]},
@@ -103,7 +104,7 @@ adivina(){const n=P.est.filter(x=>x===0).length,k=P.max-P.ac,q=P.ql[P.q],yo1=toc
  if(!q)return["",cab(yo1?"Tu pared":`La pared de ${N(P.a)}`,n===1?"Queda 1":`Quedan ${n}`),pared(),
   `<p class="c">${yo1?P.ca?"Toca un papel y contéstalo.":`Toca un papel para leerlo.<br>Puedes acusar ${k===1?"una vez":`hasta ${k} veces`}, pero solo antes de contestar.`:`${N(P.a)} está eligiendo papel.`}</p>`,yo1?"":pie(adel(),jefe("No está, pasar al siguiente","salta"))];
  if(!yo1)return["",cab(`Le toca a ${N(P.a)}`,n===1?"Queda 1":`Quedan ${n}`),clavada(),`<p class="c">${P.ca?`${N(P.a)} la está leyendo.`:`${N(P.a)} está oliendo a ver quién ha sido.<br>Puede acusar ${k===1?"una vez":`hasta ${k} veces`}${P.ac?" más":""}.`}</p>`,pie(adel(),jefe("No está, pasar al siguiente","salta"))];
- return["",cab("Esta es para ti",`<button class="vol" data-a="abre:-1">‹ La pared</button>`),clavada(),
+ return["",cab("Para ti",n===1?"Queda 1":`Quedan ${n}`),clavada(),
  P.ca?"":`<h3>¿Quién la ha escrito? <small>${k===1?"Un intento":`${k} intentos`}</small></h3>`+eligeCara(P.pl.filter(p=>p.id!==yo).map(p=>p.id),S.sos,"sos"),
  pie(S.sos&&!P.ca?tabla(`Acusar a ${N(S.sos)}`,"acusa"):"",tabla("Responder","canta"))]},
 pillada(){const{id,d}=P.re,q=P.ql[P.q],mas=P.ac<P.max&&P.est.includes(0),qd=P.est.includes(0);
@@ -119,7 +120,8 @@ responde(){const q=P.ql[P.q],A=hecho(),hechas=P.est.filter(x=>x===2).length,tot=
  return["juicio",cab(`Contesta ${N(P.a)}`,`${hechas+1} de ${tot}`),ho,P.x.escr?dice||`<p class="c hue">${N(P.a)} está escribiendo la respuesta…</p>`:"",rep?A.rp?`<p class="c hue">Repregunta mandada. Saldrá una al azar.</p>`:`<form class="f hue" data-f="rep"><input type="text" id="rep" maxlength="140" autocomplete="off" placeholder="Algo más…" aria-label="Repregunta anónima"><button class="mini">Mandar</button></form>`:"",
  P.x.miente?`<div id="h-zona"></div>`:`<p class="c">Escucha bien.</p>`,`<div class="bajo">${P.x.miente?`<p class="c">${P.poli>=P.x.poli?"Ya no quedan polígrafos esta ronda.":A.mi?"Le has dado. Nadie sabe que has sido tú.":`Si lo pulsan ${P.fa} de ${P.no}, estalla.`}</p>`:""}${adel()}${jefe("No está, pasar al siguiente","salta")}</div>`]},
 finronda(){return["cover",`<div id="h-kb"></div>`,`<h2 class="ti">Se acabó la ronda ${P.r}</h2><p class="c">¿Os quedan ganas?</p>`,pie(...(host?[tabla("Otra ronda","otraronda"),tabla("Cerrar el saloon","cierra"),txt("Ajustes","ve:ajustes")]:[`<p class="c">Lo decide ${quien()}.</p>`,adel()]))]},
-fin(){const f=fam(),o=[...P.pl].sort((a,b)=>b.pts-a.pts),g=o.filter(p=>p.pts===o[0]?.pts&&p.pts);
+fin(){if(P.can)return["cover",`<div id="h-kb"></div>`,`<h2 class="ti">${host?"Cancelando la partida…":`${quien()} ha cancelado la partida`}</h2><p class="c">Las fotos y todo lo que habéis escrito se han borrado.</p>`,host?"":pie(tabla("Volver al principio","salir"))];
+ const f=fam(),o=[...P.pl].sort((a,b)=>b.pts-a.pts),g=o.filter(p=>p.pts===o[0]?.pts&&p.pts);
  return["cover",`<div id="h-kb"></div>`,`<h2 class="ti">${f&&g.length?(g.length>1?"Empate entre ":"Gana ")+lista(g.map(p=>esc(p.n))):"El saloon ha cerrado"}</h2>`,f?puntos():"",`<p class="c">Las fotos y ${f?"las respuestas":"las preguntas"} se han borrado.${f?"":"<br>Lo que habéis contestado, ya es cosa vuestra."}</p>`,pie(host?tabla("Otra partida, misma gente","revancha"):`<p class="c">Si hay otra partida, sigues dentro.</p>`,txt("Salir","salir"))]},
 /* familia */
 fpreg(){const im=P.pv[yo]?.im,c=[cab(P.im?"Imita a…":"¿Quién ha dicho eso?",""),hoja(`<div class="q ${largo(P.fq)}">${esc(P.fq)}</div>`,"preg")];

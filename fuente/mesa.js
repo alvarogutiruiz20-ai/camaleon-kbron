@@ -74,8 +74,19 @@ function familia(m,a){const p=pj(m.id),hay=id=>P.pl.some(x=>x.id===id);
  if(P.f==="ipista"&&a.dicho&&P.ord[P.i]===m.id)return sigPista(),1;
  if(P.f==="iadiv"&&m.id===H.inf&&P.op.includes(a.g))return resInf(a.g===H.w),1}
 
+/* ── Irse y cancelar ── */
+/* Alguien se sale. En la sala se borra de la lista; a mitad de partida se queda apagado, y si le tocaba se pasa al siguiente. */
+function seVa(id){const p=P.pl.find(x=>x.id===id);if(!p||P.f==="fin")return;P.ido=[p.n,(P.ido?.[1]||0)+1];
+ if(P.f==="sala"){P.pl=P.pl.filter(x=>x!==p);return cambio()}
+ H.vis[id]=0;p.on=false;const t=P.t;
+ if(P.a===id&&["adivina","pillada","fallo","responde"].includes(P.f))turno();else if(P.f==="ipista"&&P.ord[P.i]===id)sigPista();else if(P.f==="iadiv"&&P.re.id===id)resInf(false);
+ if(P.t===t)mira();cambio()}
+/* Se deja a medias lo que haya y se vuelve a la sala con la misma gente */
+function aLaSala(){P.pl=P.pl.filter(p=>p.on);P.r=0;H.q={};H.l=[];H.re={};H.v={};H.fl=[];H.rps={};escena("sala",{a:"",ql:[],pv:{},re:null,rp:"",res:""});cambio()}
+
 /* ── Llega lo que quiere hacer un móvil (el propio incluido) ── */
 function recibe(m){if(!P||!m.id||P.fuera.includes(m.id))return;
+ if(m.adios){if((H.ult[m.id]||0)>=m.k)return;H.ult[m.id]=m.k;return seVa(m.id)}
  if(m.foto){if(typeof m.foto==="string"&&/^data:image\/(jpeg|webp);base64,[\w+/=]+$/.test(m.foto)&&m.foto.length<90000&&P.pl.some(p=>p.id===m.id)){H.fotos[m.id]={h:m.h,d:m.foto};pj(m.id).h=m.h;ponFoto(m.id,m.h,m.foto);cambio()}return}
  if((H.ult[m.id]||0)>=m.k)return;H.ult[m.id]=m.k;H.vis[m.id]=Date.now();
  let p=P.pl.find(x=>x.id===m.id),c=false;const n=limpia(m.n,14);

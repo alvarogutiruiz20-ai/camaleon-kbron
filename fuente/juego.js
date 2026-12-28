@@ -14,7 +14,7 @@ function pinta(){efectos();const[c,...b]=V[v](),a=$("#app"),k=v+(v==="sala"&&P?P
   const pf=()=>{const f=d.querySelector(".fila");return f?f.children.length+(f.firstElementChild?.dataset.a?.split(":")[0]||""):""},x0=pf(),x=d.querySelector(".fila")?.scrollLeft,foco=document.activeElement?.id,mismo=trozos[i]!=null;d.innerHTML=h;trozos[i]=h;const g=d.querySelector(".fila");if(g){if(x&&pf()===x0)g.scrollLeft=x;const s=g.querySelector(".si");if(s&&g.classList.contains("cab"))g.scrollLeft=s.offsetLeft-g.clientWidth/2+s.clientWidth/2}
   llena(d);if(mismo&&foco&&d.querySelector("#"+foco))$("#"+foco).focus()});
  while(a.children.length>b.length)a.lastChild.remove();trozos.length=b.length;
- coloca();const q=$("#quema");if(q&&q.dataset.ya!=="1"){q.dataset.ya="1";Quema.pon(q,srcFoto(q.dataset.d),srcFoto(q.dataset.b),!q.dataset.d&&P.f==="ires")}}
+ $("#atras").hidden=v==="inicio";if(!$("#menu").hidden&&!saleSolo())$("#menu").hidden=true;coloca();const q=$("#quema");if(q&&q.dataset.ya!=="1"){q.dataset.ya="1";Quema.pon(q,srcFoto(q.dataset.d),srcFoto(q.dataset.b),!q.dataset.d&&P.f==="ires")}}
 function llena(d){for(const e of d.querySelectorAll("textarea,input[type=text]")){if(e.id==="nombre")e.value=gente[0].n;if(e.id==="preg"){const[r,b,k]=e.dataset.k.split(":");e.value=borr(r,[b,k])?.t||"";cuenta(e)}if(e.id==="resp"&&S.resp?.[0]===P.t+yo)e.value=S.resp[1];if(e.id==="rep"&&S.rep?.[0]===P.t)e.value=S.rep[1]}}
 const cuenta=e=>{const c=$("#cuenta");if(c)c.textContent=140-e.value.length};
 
@@ -23,7 +23,9 @@ let ya=null,tCartel=0,desde=Date.now();
 function cartel(h,ms=2300){const c=$("#cartel");c.innerHTML=h;c.hidden=false;c.classList.remove("va");void c.offsetWidth;c.classList.add("va");clearTimeout(tCartel);tCartel=setTimeout(()=>{c.hidden=true},ms)}
 function portazo(){const c=$("#portazo");c.hidden=false;c.classList.remove("va");void c.offsetWidth;c.classList.add("va");Son.toca("puertas");setTimeout(()=>{c.hidden=true},1900)}
 function efectos(){const a=ya;Kbron.sano=P?fam():modo==="familia"&&v!=="inicio";if(!P){ya=null;return}
- ya={f:P.f,t:P.t,n:P.pl.length,bum:P.bum||0,mi:P.mi||0,rp:P.rp,nrp:P.nrp,beb:P.beb?.[1],i:P.i,a:P.a,q:P.q};if(a&&a.t!==P.t)desde=Date.now();if(!a||v!=="sala")return;
+ ya={f:P.f,t:P.t,n:P.pl.length,bum:P.bum||0,mi:P.mi||0,rp:P.rp,nrp:P.nrp,beb:P.beb?.[1],i:P.i,a:P.a,q:P.q,ido:P.ido?.[1]};if(a&&ya.ido>(a.ido||0)){aviso(`${P.ido[0]} se ha ido del saloon.`);Son.toca("puertas")}
+ if(a&&P.f==="sala"&&a.f!=="sala"){for(const g of gente){const m=mio(g.id);m.qs={};guardaMio(g.id)}S.r=0;S.w=null;S.pa="";adelanto=false}
+ if(a&&a.t!==P.t)desde=Date.now();if(!a||v!=="sala")return;
  const nueva=a.t!==P.t;
  if(P.f==="sala"&&P.pl.length>a.n){Son.toca("puertas");const p=$(".pu");if(p){p.classList.remove("va");void p.offsetWidth;p.classList.add("va")}}
  if(P.f==="responde"){if(!quedaVer())Maq.apaga(true);else Maq.apaga(false);
@@ -46,7 +48,7 @@ function estalla(){const e=$("#estalla");e.hidden=false;e.append($("#zona"));$("
  setTimeout(()=>{e.hidden=true;$("#zona").classList.remove("sola");$("#garaje").append($("#zona"));Maq.limpia();coloca()},6300)}
 function olvidaTodo(){for(const g of gente){const m=mio(g.id);m.qs={};m.mias=[];m.a={};guardaMio(g.id)}if(host){H={...H,q:{},l:[],re:{},fl:[],v:{},mias:[],sug:{},rps:{}};guardaMesa()}S.r=0}
 setInterval(()=>{const s=(Date.now()-desde)/1000|0;if(vivo()&&toca()&&P.f==="responde"&&s&&s%25===0)Son.toca("grillos");
- const p=!host&&P&&!echado&&v==="sala"&&Date.now()-visto>10000,t=!sec||v!=="sala"?"":net&&!net.on()?"Sin conexión. Buscando señal…":p?`Se ha perdido el móvil de ${quien()}. Que lo desbloquee y abra el juego.`:"";if($("#net").textContent!==t)$("#net").textContent=t;
+ const p=!host&&P&&!echado&&v==="sala"&&Date.now()-visto>10000,t=!sec||v!=="sala"||P?.f==="fin"?"":net&&!net.on()?"Sin conexión. Buscando señal…":p?`Se ha perdido el móvil de ${quien()}. Que lo desbloquee y abra el juego.`:"";if($("#net").textContent!==t)$("#net").textContent=t;
  if(APP&&host&&P?.wifi&&P.f==="sala"&&v==="sala"&&ipV!==APP.ip())pinta()},1000);
 
 /* ── La foto: se elige, se encuadra con el dedo y se encoge a 240x240 antes de salir del móvil ── */
@@ -92,6 +94,11 @@ adel(){adelanto=!adelanto;S.w=null;S.r=0;pinta()},sinesperar(){if(P.f==="escribe
 salta(){turno();cambio()},abre(i){S.sos="";if(+i>=0)S.sy=scrollY;quiero({q:+i})},escrita(){const t=$("#resp").value.trim();if(!t){$("#resp").focus();return aviso("Escribe algo, lo que sea.")}Son.toca("sello");S.resp=null;quiero({res:t})},
 sos(id){S.sos=id;Son.toca("madera");pinta()},acusa(){quiero({acusa:[P.q,S.sos]})},canta(){quiero({canta:[P.q]})},planto(){quiero({canta:1})},sigo(){quiero({sigo:1})},sig(){quiero({sig:1})},bebe(){quiero({bebe:1})},
 cierra(){escena("fin",{a:"",ql:[],pv:{}});cambio()},revancha(){P.pl.forEach(p=>p.pts=0);P.pl=P.pl.filter(p=>p.on);P.r=0;P.nm=0;escena("sala",{});cambio()},
+/* volver atrás */
+atras(){atras()},cierramenu(){$("#menu").hidden=true},parar(){$("#menu").hidden=true;aLaSala()},
+async cancela(){$("#menu").hidden=true;escena("fin",{a:"",ql:[],pv:{},re:null,rp:"",res:"",can:true});cambio();for(let i=0,n=0;i<12&&n<4;i++){await pausa(350);if(net?.on()){emite();n++}}A.salir()},
+async borra(){A.sigue();for(let i=0;i<14&&!net?.on();i++)await pausa(300);A.cancela()},
+async mevoy(){$("#menu").hidden=true;const s=sec,k=kU=Math.max(Date.now(),kU+1);sec="";for(let i=0;i<2&&s;i++){for(const g of gente)net?.di({id:g.id,k,adios:1});await pausa(250)}A.salir()},
 salir(){net?.fin();net=null;if(host)disco.pon("mesa",null);for(const g of gente)rato.pon("mio_"+g.id,null);rato.pon("en",null);rato.pon("gente",null);sec="";location.replace(location.pathname)},
 /* familia */
 dicho(){pregunta();cambio()},inf(){infiltrado();cambio()},disf(id=""){S.dis.f=id;Son.toca("papel");pinta()},
@@ -106,5 +113,20 @@ $("#kb").addEventListener("click",()=>Kbron.calada());
 addEventListener("resize",mide);Son.mudo=disco.lee("mudo",false);altavoz();miCara();
 {const h=location.hash.slice(1);if(/^[0-9a-f]{16}$/.test(h)){if(disco.lee("mesa")?.sec===h)A.sigue();else{sec=h;const s=rato.lee("gente");if(s&&rato.lee("en")===h){gente=s;yo=gente[0].id;miCara()}v=rato.lee("en")===h&&gente[0].n?"sala":"entrar";conecta()}}}
 mide();pinta();requestAnimationFrame(function g(n){if(auto)fotograma(n);requestAnimationFrame(g)});
-addEventListener("hashchange",()=>location.reload());
+/* ── Volver atrás: la flecha, el gesto del móvil y el botón del navegador hacen lo mismo. Devuelve false si ya no hay más atrás ── */
+const pausa=ms=>new Promise(r=>setTimeout(r,ms)),saleSolo=()=>vivo()&&P.f!=="fin";
+function atras(){if(!$("#menu").hidden){$("#menu").hidden=true;return true}if(!$("#encuadre").hidden){A.cierrafoto();return true}
+ if(v==="inicio")return false;Son.toca("madera");
+ if(v==="reglas"||v==="ajustes"){v=P?"sala":"inicio";pinta();return true}if(v==="crear"){A.ve("inicio");return true}
+ if(v==="entrar"||!saleSolo()){if(!P?.can||!host)A.salir();return true}
+ if(adelanto&&!toca()){A.adel();return true}if(P.f==="adivina"&&P.q>=0&&toca()){A.abre(-1);return true}
+ const j=P.f!=="sala",m=$("#menu");m.innerHTML=host?hoja(`<h3>${j?"¿Paramos la partida?":"¿Cancelar la partida?"}</h3><p>${j?"Puedes volver a la sala con la misma gente o cancelarla. Lo que esté a medias se pierde.":"Se cierra para todo el mundo y el QR deja de valer."}</p>`,"alta")+pie(tabla(j?"Seguir jugando":"Seguir aquí","cierramenu"),j?tabla("Volver a la sala","parar"):"",tabla("Cancelar la partida","cancela"))
+  :hoja(`<h3>¿Te vas del saloon?</h3><p>${gente.length>1?"Os vais todos los que jugáis en este móvil. ":""}La partida sigue sin ti. Puedes volver a entrar con el mismo QR.</p>`,"alta")+pie(tabla("Me quedo","cierramenu"),tabla("Salir de la partida","mevoy"));
+ m.hidden=false;m.querySelector("button").focus({preventScroll:true});return true}
+window.atrasApp=atras;
+/* En el navegador se deja una parada en el historial para que «atrás» no se lleve la partida por delante */
+let tope=false;const ponTope=()=>{if(!APP&&!tope){tope=true;history.pushState(null,"",location.href)}};
+addEventListener("click",ponTope);addEventListener("popstate",()=>{if(!tope||location.hash.length>1&&location.hash.slice(1)!==sec)return;tope=false;
+ if(atras()){tope=true;history.pushState(null,"",sec?"#"+sec:location.pathname)}else history.back()});
+addEventListener("hashchange",()=>{if(location.hash.slice(1)!==sec)location.reload()});
 if(LOCAL)window.prueba={P:()=>P,H:()=>H,para:()=>auto=false,fotograma,Kbron,Maq,Son,abreFoto,ve:x=>{v=x;pinta()}};

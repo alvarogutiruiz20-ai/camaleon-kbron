@@ -13,7 +13,7 @@ const fuga=async()=>{for(const p of ps.slice(1)){const s=await p.evaluate(()=>JS
 let turnos=0,ant='';for(let z=0;z<200;z++){let s=await st(H);if(s.f==='finronda')break;const ai=id.indexOf(s.a),A=ps[ai],O=ps.filter(p=>p!==A);await A.waitForFunction(t=>prueba.P().t>=t,s.t);
  if(s.f==='adivina'){if(s.a!==ant){ant=s.a;turnos++;await A.waitForTimeout(1500);assert.equal(s.q,-1);assert.equal(await A.locator('.hj').count(),4);assert.equal(await O[0].locator('button.hj').count(),0);await A.waitForTimeout(700);await una(A,'11a',0);await A.waitForTimeout(1500)}
   await una(A,'11',.2);if(s.est.includes(2))await una(A,'11b',.2);if(s.est.includes(1)){await una(A,'11c',.2);await una(O[1],'11d',.2)}await una(O[0],'12',.2);await fuga();const au=await autor(),ca=await H.evaluate(()=>prueba.P().ca),libres=s.est.map((x,i)=>i).filter(i=>s.est[i]===0),i=libres[z%libres.length];
-  if(!shots.has('vuelve')){shots.add('vuelve');await A.click(`[data-a="abre:${libres[0]}"]`);await A.waitForSelector('text=Esta es para ti');await tap(A,'abre:-1');await A.waitForSelector('text=Tu pared')}
+  if(!shots.has('vuelve')){shots.add('vuelve');await A.click(`[data-a="abre:${libres[0]}"]`);await A.waitForSelector('[data-a=canta]');await tap(A,'atras');await A.waitForSelector('text=Tu pared')}
   await A.click(`[data-a="abre:${i}"]`);await O[0].waitForFunction(i=>prueba.P().q===i,i);await A.waitForSelector('[data-a=canta]');await una(A,ca?'12c':'12a');await una(O[0],'12b');
   if(ca){assert.equal(await A.locator('[data-a^="sos:"]').count(),0);await A.evaluate(()=>0);await tap(A,'canta')}
   else if(turnos===2)await tap(A,'canta');
