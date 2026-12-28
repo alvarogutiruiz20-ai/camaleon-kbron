@@ -2,7 +2,7 @@
  P: lo que ven todos. Nunca lleva quién ha escrito cada cosa hasta que se destapa.
  H: lo que solo sabe este móvil (autores, votos, fotos). No se enseña en ningún sitio, ni a quien crea la partida. */
 let P=null,H=null,net=null,sec="",host=false;
-const SERIE={disf:true,rep:true,miente:true,pct:80,poli:2,int:0,np:1,beber:false,imita:true,vueltas:1,wifi:false};
+const SERIE={disf:true,rep:true,miente:true,pct:80,poli:2,int:0,np:1,beber:false,escr:false,imita:true,vueltas:1,wifi:false};
 let O={...SERIE,...disco.lee("o",{})};
 const pj=id=>P?.pl.find(p=>p.id===id)||{n:"Alguien",id:"",c:0},vivos=()=>P.pl.filter(p=>p.on),fam=()=>P?.modo==="familia";
 const limpia=(s,n)=>String(s||"").replace(/\s+/g," ").trim().slice(0,n);
@@ -30,22 +30,24 @@ function turno(){const de=id=>P.pl.flatMap(p=>p.id===id?[]:suyas(P.r,p.id,id).sl
  if(!q.length)return escena("finronda",{a:"",ql:[]});
  const a=H.hechos.length?q[0]:uno(q);H.hechos.push(a.id);H.l=mezcla(de(a.id));
  const max=Math.min(intentos(vivos().length),H.l.length);
- escena("adivina",{a:a.id,ql:H.l.map(({t,d})=>({t,d})),est:H.l.map(()=>0),q:0,max,ac:0,re:null,rp:""})}
-function canta(){const i=P.est.indexOf(0);if(i<0)return turno();H.mv=[];H.rps={};H.esc=[];escena("responde",{q:i,rp:"",mi:0,nrp:0,esc:false,otra:false})}
+ escena("adivina",{a:a.id,ql:H.l.map(({t,d})=>({t,d})),est:H.l.map(()=>0),pi:{},q:-1,max,ac:0,ca:false,re:null,rp:"",res:""})}
+/* La pared: q es el papel que se está leyendo (-1, ninguno). En cuanto se contesta uno (ca) ya no se puede acusar. est: 0 clavado, 1 pillado, 2 contestado */
+function aLaPared(ca){P.ca=!!(P.ca||ca||P.ac>=P.max);if(!P.est.includes(0))return turno();escena("adivina",{q:-1,re:null,rp:"",res:"",otra:false})}
+function canta(i){if(P.est[i]!==0)return;P.ca=true;H.mv=[];H.rps={};H.esc=[];escena("responde",{q:i,rp:"",res:"",mi:0,nrp:0,esc:false,otra:false})}
 const falta=()=>Math.max(1,Math.ceil(vivos().filter(p=>p.id!==P.a).length*P.x.pct/100-1e-9)),quedaPoli=()=>P.x.miente&&P.poli<P.x.poli;
-function sigue(){const l=Object.values(H.rps||{});if(!P.rp&&l.length){H.mv=[];H.rps={};H.esc=[];return escena("responde",{rp:uno(l),mi:0,nrp:0,esc:false,otra:false})}P.est[P.q]=2;canta()}
+function sigue(){const l=Object.values(H.rps||{});if(!P.rp&&l.length){H.mv=[];H.rps={};H.esc=[];return escena("responde",{rp:uno(l),res:"",mi:0,nrp:0,esc:false,otra:false})}P.est[P.q]=2;aLaPared()}
 function amigos(m,a){const p=pj(m.id);
  if(m.id===P.a){
-  if(P.f==="adivina"){if(a.canta)return canta(),1;if(Number.isInteger(a.q)&&P.est[a.q]===0&&a.q!==P.q&&!a.acusa){P.q=a.q;return 1}
-   if(a.acusa){const[i,id]=a.acusa,l=H.l[i];if(P.est[i]!==0||!l||id===P.a||!P.pl.some(x=>x.id===id))return;
-    if(l.au===id){P.est[i]=1;P.ac++;escena("pillada",{q:i,re:{id,d:l.d}})}else escena("fallo",{q:i,re:{id,cam:P.x.disf&&l.d===id}});return 1}}
-  else if(P.f==="pillada"){if(a.sigo&&P.ac<P.max&&P.est.includes(0)){escena("adivina",{q:P.est.indexOf(0),re:null});return 1}if(a.canta)return canta(),1}
-  else if(P.f==="fallo"&&a.canta)return canta(),1;
-  else if(P.f==="responde"){if(a.sig)return sigue(),1;if(a.bebe&&P.x.beber){P.est[P.q]=2;P.beb=[P.a,P.t];canta();return 1}}
+  if(P.f==="adivina"){if(Array.isArray(a.canta))return canta(a.canta[0]),1;if((a.q===-1||P.est[a.q]===0)&&a.q!==P.q&&!a.acusa){P.q=a.q;return 1}
+   if(a.acusa&&!P.ca){const[i,id]=a.acusa,l=H.l[i];if(P.est[i]!==0||!l||id===P.a||!P.pl.some(x=>x.id===id))return;
+    if(l.au===id){P.est[i]=1;P.pi[i]=id;P.ac++;escena("pillada",{q:i,re:{id,d:l.d}})}else escena("fallo",{q:i,re:{id,cam:P.x.disf&&l.d===id}});return 1}}
+  else if(P.f==="pillada"){if(a.sigo)return aLaPared(),1;if(a.canta)return aLaPared(true),1}
+  else if(P.f==="fallo"&&a.canta)return aLaPared(true),1;
+  else if(P.f==="responde"){if(P.x.escr&&a.res&&!P.res){P.res=limpia(a.res,200);return 1}if(a.sig)return sigue(),1;if(a.bebe&&P.x.beber){P.est[P.q]=2;P.beb=[P.a,P.t];aLaPared();return 1}}
   return}
  if(P.f!=="responde")return;let c;
  if(a.mi&&quedaPoli()&&!H.mv.includes(m.id)&&Date.now()>(H.calma||0)){H.mv.push(m.id);P.mi=H.mv.length;c=1;
-  if(P.mi>=falta()){P.poli++;H.calma=Date.now()+6800;H.mv=[];escena("responde",{mi:0,otra:true,bum:(P.bum||0)+1})}}
+  if(P.mi>=falta()){P.poli++;H.calma=Date.now()+6800;H.mv=[];escena("responde",{mi:0,otra:true,res:"",bum:(P.bum||0)+1})}}
  if(P.x.rep&&!P.rp&&a.rp&&!H.rps[m.id]){H.rps[m.id]=limpia(a.rp,140);P.nrp=Object.keys(H.rps).length;c=1}
  const e=!!a.esc&&!H.rps[m.id]&&!P.rp;if(e!==H.esc.includes(m.id)){H.esc=e?[...H.esc,m.id]:H.esc.filter(x=>x!==m.id);if(P.esc!==H.esc.length>0){P.esc=!P.esc;c=1}}
  return c}

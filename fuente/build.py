@@ -7,7 +7,7 @@ def dato(tipo, *p): return 'data:%s;base64,%s' % (tipo, base64.b64encode(open(os
 def foto(n): return dato('image/webp', 'arte', n + '.webp')
 css = texto('estilo.css').replace('%%RYE%%', dato('font/woff2', 'tipografias', 'rye-latin-400-normal.woff2')).replace('%%ELITE%%', dato('font/woff2', 'tipografias', 'special-elite-latin-400-normal.woff2'))
 # Las imágenes que se repiten van una sola vez, como variables
-rep = ['tabla', 'papel']
+rep = ['tabla', 'papel', 'papeles', 'clavos']
 css = ':root{' + ''.join('--%s:url(%s);' % (n, foto(n)) for n in rep) + '}\n' + css
 for n in rep: css = css.replace('url(%%' + n.upper() + '%%)', 'var(--' + n + ')')
 for n in ['saloon', 'puertas', 'sinfoto', 'silueta']: css = css.replace('%%' + n.upper() + '%%', foto(n))

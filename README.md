@@ -6,6 +6,8 @@ Juego de preguntas anónimas para el móvil, con dos modos: amigos y familia. Es
 - **Con internet:** quien crea la partida abre la web o la app y enseña el QR. Los demás entran con el navegador, sin instalar nada.
 - **Sin internet:** con la app de Android, en «crear partida» se activa jugar sin internet. Los demás se conectan a la misma wifi (o a la que comparte ese móvil) y escanean el QR.
 
+En modo amigos se contesta en voz alta: las preguntas salen clavadas en la pared, se toca un papel, se le da a Responder y a hablar. En los ajustes se puede activar contestar por escrito.
+
 Las preguntas y las fotos van cifradas y no se guarda nada al cerrar la partida. El móvil que crea la partida es el que la lleva, así que no puede cerrarse del todo mientras se juega.
 
 ## Qué hay aquí

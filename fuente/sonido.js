@@ -33,6 +33,8 @@ const Son=(()=>{const R=Math.random;let ac,sal,eco,ru,F={},mudo=false;
  sirena(){tono(300,980,.22,.9,.2,{tipo:"sawtooth",paso:2200,vib:17,hon:.05});for(let i=0;i<14;i++)ruido(3000+R()*3000,6,.2,.001,.03,{t:i*.075})},
  boom(){tono(120,24,1.4,.004,1.3);ruido(2400,.4,1.5,.003,1.5,{tipo:"lowpass",f2:90});for(let i=0;i<22;i++)ruido(1500+R()*5000,9,.25*R(),.001,.07+R()*.12,{t:.15+R()*1.3});[523,660,784].forEach(f=>tono(f*1.5,f*1.42,.13,.12,1.5,{tipo:"sawtooth",t:.35}));campana(1318,.1,.25)},
  papel(){for(let i=0;i<7;i++)ruido(2200+R()*3000,1.4,.05+R()*.09,.01,.04+R()*.06,{t:i*.04+R()*.03})},
+ clava(i=0){golpe(0,120+i%3*22,1);ruido(2600,1.6,.4,.001,.05);if(i%2)for(let k=0;k<5;k++)tono(210-k*8,190-k*8,.11/(k+1),.002,.05,{t:.03+k*.055,tipo:"triangle"});else tono(2300+i*90,2200,.07,.001,.2)},
+ arranca(){ruido(1500,.9,.4,.01,.09,{f2:5200});for(let i=0;i<6;i++)ruido(2400+R()*3600,1.6,.09,.004,.04,{t:.08+i*.035})},
  madera(){golpe(0,190,.45)},
  repregunta(){golpe(0,240,.5);golpe(.14,240,.5);golpe(.34,300,.6);F.papel()},
  grillos(){for(let k=0;k<4;k++)for(let i=0;i<5;i++)tono(4300+R()*60,4380,.045,.006,.028,{t:k*.75+i*.055,tipo:"triangle"})},
