@@ -3,9 +3,12 @@ const R=Math.random,sua=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x
 const pinza=(x,a,b)=>Math.min(b,Math.max(a,x));
 /* Dibuja una foto deformándola en la tarjeta gráfica. Si el móvil no puede, se queda la foto quieta. */
 function tapiz(cv,imgs,fs,nombres){
- let gl,U={},listo=false;const fotos=imgs.map(s=>{const i=new Image();i.onload=()=>{if(fotos.every(f=>f.complete&&f.naturalWidth))monta()};i.src=s;return i});
+ let gl,U={},listo=false,fotos=null,yendo=false;
+ /* Las fotos se abren fuera del hilo principal para que la portada no dé tirones. Si el navegador no sabe, se abren como siempre */
+ const abre=async s=>{try{return await createImageBitmap(await(await fetch(s)).blob(),{premultiplyAlpha:"none",colorSpaceConversion:"none"})}catch{const i=new Image();i.src=s;await i.decode();return i}};
+ const prepara=()=>{if(yendo)return;yendo=true;Promise.all(imgs.map(abre)).then(f=>{fotos=f;monta()}).catch(()=>{yendo=false})};
  const VS="attribute vec2 a;varying vec2 v;void main(){v=vec2(a.x*.5+.5,.5-a.y*.5);gl_Position=vec4(a,0.,1.);}";
- function monta(){gl=cv.getContext("webgl",{antialias:false});if(!gl){cv.style.background=`url(${imgs[0]}) 47% 0/auto 100%`;return}
+ function monta(){gl=cv.getContext("webgl",{antialias:false,depth:false,stencil:false,powerPreference:"low-power"});if(!gl){cv.style.background=`url(${imgs[0]}) 47% 0/auto 100%`;cv.classList.add("ya");return}
   const sh=(k,x)=>{const o=gl.createShader(k);gl.shaderSource(o,x);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(o));return o},p=gl.createProgram();
   gl.attachShader(p,sh(gl.VERTEX_SHADER,VS));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,fs));gl.bindAttribLocation(p,0,"a");gl.linkProgram(p);gl.useProgram(p);
   gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
@@ -13,7 +16,7 @@ function tapiz(cv,imgs,fs,nombres){
    for(const[k,x]of[[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]])gl.texParameteri(gl.TEXTURE_2D,k,x);gl.uniform1i(gl.getUniformLocation(p,"s"+i),i)});
   for(const n of nombres)U[n]=gl.getUniformLocation(p,n);gl.viewport(0,0,cv.width,cv.height);listo=true}
  cv.addEventListener("webglcontextlost",e=>{e.preventDefault();listo=false});cv.addEventListener("webglcontextrestored",()=>monta());
- return o=>{if(!listo)return;for(const k in o){const x=o[k];x.length?gl["uniform"+x.length+"fv"](U[k],x):gl.uniform1f(U[k],x)}gl.drawArrays(gl.TRIANGLES,0,3)}}
+ const pinta=o=>{if(!listo)return prepara();if(cv.width!==pinta.w){pinta.w=cv.width;gl.viewport(0,0,cv.width,cv.height)}for(const k in o){const x=o[k];x.length?gl["uniform"+x.length+"fv"](U[k],x):gl.uniform1f(U[k],x)}gl.drawArrays(gl.TRIANGLES,0,3);if(!pinta.ya){pinta.ya=true;cv.classList.add("ya")}};pinta.prepara=prepara;return pinta}
 const CAB=`precision highp float;varying vec2 v;uniform sampler2D s0;
 float m(vec2 p,vec2 c,vec2 r){vec2 d=(p-c)/r;float k=max(0.,1.-dot(d,d));return k*k;}
 float azar(vec2 p){return fract(sin(dot(p,vec2(12.9,78.2)))*43758.5);}
@@ -43,7 +46,7 @@ void main(){vec2 p=vec2((v.x*390.+enc.x)/enc.y,v.y*576./enc.y);
  float B=brasa*(1.-sin_);vec2 T=p-vec2(1428.,1018.);float r=length(T*vec2(1.15,.85));float n=nub(p*.13+vec2(t*1.3,-t))*.6+nub(p*.31-t*2.)*.4;
  c+=B*vec3(1.,.36,.07)*smoothstep(30.,8.,r)*(.35+1.5*n*n)*1.5;c+=B*vec3(1.,.8,.4)*smoothstep(17.,2.,r)*n*n;
  c+=B*vec3(1.,.34,.08)*exp(-r/95.)*.30*(.4+2.*c.g);c+=B*c*vec3(1.4,.55,.2)*exp(-r/330.)*.8;
- gl_FragColor=vec4(c*(1.+.16*sin_),1.);}`;
+ float al=1.-smoothstep(.62,.99,v.y);gl_FragColor=vec4(min(c*(1.+.16*sin_),1.)*al,al);}`;
 const nubes=[...Array(5)].map(()=>{const c=document.createElement("canvas");c.width=c.height=96;const x=c.getContext("2d"),d=x.createImageData(96,96),o=[...Array(4)].map((_,k)=>{const n=4<<k,g=[...Array((n+1)**2)].map(R);return(u,v)=>{u*=n;v*=n;const i=u|0,j=v|0,a=u-i,b=v-j,A=a*a*(3-2*a),B=b*b*(3-2*b),G=(p,q)=>g[q*(n+1)+p];return(G(i,j)*(1-A)+G(i+1,j)*A)*(1-B)+(G(i,j+1)*(1-A)+G(i+1,j+1)*A)*B}});
  for(let j=0;j<96;j++)for(let i=0;i<96;i++){const u=i/96,v=j/96,n=o.reduce((s,f,k)=>s+f(u,v)*.5**(k+1),0),r=Math.hypot(u-.5,v-.5)*2,al=Math.max(0,1-r*r)**1.5*Math.max(0,n*3.6-1.25),k=(j*96+i)*4;d.data[k]=214;d.data[k+1]=206;d.data[k+2]=200;d.data[k+3]=Math.min(255,al*235)}x.putImageData(d,0,0);return c});
 const echa=(l,x,y,vx,vy,t,cre,vida,al,o)=>l.push({x,y,vx,vy,t,cre,vida,al,e:0,a:R()*6.3,g:(R()-.5)*.9,n:nubes[R()*5|0],f:R()*9,...o});
@@ -52,7 +55,7 @@ function dibujaHumo(c,l,dt,T){c.clearRect(0,0,390,844);for(let i=l.length;i--;){
 const Kbron=(()=>{const cv=$("#gl");cv.width=390*DPR;cv.height=576*DPR;
  const pinta=tapiz(cv,[ARTE.mesa,ARTE.atlas],FSK,["t","resp","cab","chupa","brasa","luz","par","sin_","ga","gb","enc"]),hx=$("#humo").getContext("2d");
  let H=[],ciclo=-1.2,ojos=[-.16,-.7,.2,-.05],meta=[...ojos],tMira=1,tPar=2.2,parp=0,sale=0,hizoS=false,sin=0,ult=0;
- return{sano:false,ojos,humo:()=>H.length,
+ return{nitido(k){cv.width=390*DPR*k;cv.height=576*DPR*k},sano:false,ojos,humo:()=>H.length,
  /* sigue algo con la mirada: x e y van de 0 a 1 dentro de su foto */
  sigue(x,y,s=.25){meta=[pinza((x-.36)*1.5,-.6,.52),pinza((y-.27)*1.6,-.66,.45),pinza((x-.52)*1.1,-.14,.35),pinza((y-.3)*1.5,-.5,.44)];tMira=s},
  traga(){parp=1;tMira=.5},
@@ -76,14 +79,14 @@ const Risa=(()=>{const cv=$("#risa");cv.width=390*DPR;cv.height=515*DPR;
  p.y-=m(p,vec2(430.,575.),vec2(270.,130.))*ja*30.;p.x-=m(p,vec2(520.,550.),vec2(120.,110.))*sin(t*19.)*ja*5.;
  float o=m(p,vec2(200.,770.),vec2(260.,260.));p-=o*vec2(sin(t*6.)*9.,cos(t*6.)*6.+ja*6.);p.y+=smoothstep(620.,800.,p.y)*ja*7.;
  vec3 c=texture2D(s0,p/vec2(820.,1083.)).rgb;float l=length(p-vec2(650.,70.));c*=1.+luz*(.1+.7*exp(-l/200.));
- float r=length((p-vec2(764.,574.))*vec2(1.,1.));c+=vec3(1.,.4,.1)*smoothstep(34.,6.,r)*(.2+.5*nub(p*.2+t*2.));gl_FragColor=vec4(c,1.);}`;
+ float r=length((p-vec2(764.,574.))*vec2(1.,1.));c+=vec3(1.,.4,.1)*smoothstep(34.,6.,r)*(.2+.5*nub(p*.2+t*2.));float al=1.-smoothstep(.62,.99,v.y);gl_FragColor=vec4(min(c,1.)*al,al);}`;
  const pinta=tapiz(cv,[ARTE.risa],FS,["t","ja","luz","cab"]);let t0=0;
- return{empieza(){t0=0},paso(dt,T){t0+=dt;const fu=Math.max(0,1-t0/6.5),ja=(.5-.5*Math.cos(t0*2*Math.PI*4.4))*(.35+.65*sua(0,.2,(t0%2.2)/2.2)*(1-sua(.62,.8,(t0%2.2)/2.2)))*(.18+.82*fu);
+ return{prepara:pinta.prepara,nitido(k){cv.width=390*DPR*k;cv.height=515*DPR*k},empieza(){t0=0},paso(dt,T){t0+=dt;const fu=Math.max(0,1-t0/6.5),ja=(.5-.5*Math.cos(t0*2*Math.PI*4.4))*(.35+.65*sua(0,.2,(t0%2.2)/2.2)*(1-sua(.62,.8,(t0%2.2)/2.2)))*(.18+.82*fu);
   pinta({t:T%200,ja,luz:.12*Math.sin(T*9.1)*Math.sin(T*2.7),cab:.03*Math.sin(T*1.9)+.012*ja})}}})();
 
 /* ── Polígrafo y seta. Va en una caja de 390x844 en la que la máquina está en y=206 ── */
 const Maq=(()=>{const $i=i=>document.getElementById(i),px=$i("pol").getContext("2d"),fxx=$i("fx").getContext("2d"),ANG=[-140,-84,-30,18,60,126],AMP=[5,17,34,56,84,112];
- let nivel=0,meta=0,ang=-140,vel=0,traza=[],pend=0,golpe=0,roto=0,ruta=0,F2=[],chis=[],sacude=0,tRasca=0,ult=0,aCaer=0,muerta=false;
+ let nivel=0,meta=0,ang=-140,vel=0,traza=[],pend=0,golpe=0,roto=0,ruta=0,F2=[],chis=[],sacude=0,tRasca=0,ult=0,aCaer=0,muerta=false,ultB="";
  const papelTex=(()=>{const c=document.createElement("canvas");c.width=260;c.height=400;const x=c.getContext("2d");x.fillStyle="#e6dcc4";x.fillRect(0,0,260,400);for(let i=0;i<900;i++){x.fillStyle=`rgba(${R()<.5?"120,85,45":"255,250,235"},${R()*.09})`;const s=1+R()*9;x.fillRect(R()*260,R()*400,s,s*.6)}return c})();
  const chispas=(n,x,y,f)=>{for(let i=0;i<n;i++){const a=R()*6.28,v=f*(.3+R());chis.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-f*.5,v:.3+R()*.9,g:1+R()*2})}};
  function revienta(){roto=.001;meta=0;sacude=26;Son.toca("boom");chispas(110,195,330,330);for(let i=0;i<34;i++){const a=R()*6.28,v=40+R()*130;echa(F2,195+(R()-.5)*50,320+(R()-.5)*60,Math.cos(a)*v,Math.sin(a)*v-30,40,130+R()*110,1.6+R()*2.4,.75,{fr:1.4})}$i("maq").style.transform="rotate(-7deg) translateY(8px)";$i("mal").classList.add("si");$i("otravez").classList.add("si");vibra([300,80,400])}
@@ -106,7 +109,7 @@ const Maq=(()=>{const $i=i=>document.getElementById(i),px=$i("pol").getContext("
   else{c.globalCompositeOperation="multiply";c.fillStyle="#2a1c14cc";c.beginPath();c.ellipse(137,80,52,78,0,0,7);c.ellipse(592,80,52,78,0,0,7);c.fill();c.globalCompositeOperation="source-over"}
   if(!roto&&!calma){const s=Math.max(0,nivel-1)*.75+golpe*2.5;$i("maq").style.transform=s<.05?"":`translate(${(R()-.5)*s}px,${(R()-.5)*s}px) rotate(${(R()-.5)*s*.25}deg)`}
   if((tRasca-=dt)<0&&f){tRasca=.24-nivel*.036;Son.toca("rasca",nivel)}
-  const kb=Math.min(1,nivel/5*1.1+golpe*.15);$i("brasa").style.opacity=roto?Math.max(0,1-roto/2):Math.min(1,nivel*1.1);$i("brasa").style.filter=`brightness(${.42+.58*kb}) hue-rotate(${-22*(1-kb)}deg) saturate(${1+1.6*(1-kb)})`;
+  const kb=Math.min(1,nivel/5*1.1+golpe*.15);const vb=(roto?-roto:kb).toFixed(2);if(vb!==ultB){ultB=vb;$i("brasa").style.opacity=roto?Math.max(0,1-roto/2):Math.min(1,nivel*1.1);$i("brasa").style.filter=`brightness(${.42+.58*kb}) hue-rotate(${-22*(1-kb)}deg) saturate(${1+1.6*(1-kb)})`}
   if(roto){roto+=dt;if(R()<dt*26&&roto<4)echa(F2,150+R()*90,260+R()*60,(R()-.5)*20,-40-R()*40,16,90,2.4,.4)}
   dibujaHumo(fxx,F2,dt,T);fxx.globalCompositeOperation="lighter";for(let n=chis.length;n--;){const p=chis[n];p.v-=dt;if(p.v<0){chis.splice(n,1);continue}p.vy+=640*dt;const x=p.x,y=p.y;p.x+=p.vx*dt;p.y+=p.vy*dt;fxx.strokeStyle=`rgba(255,${120+p.v*130|0},50,${Math.min(1,p.v*2)})`;fxx.lineWidth=p.g;fxx.beginPath();fxx.moveTo(x-p.vx*.012,y-p.vy*.012);fxx.lineTo(p.x,p.y);fxx.stroke()}
   if(roto&&roto<.45){const a=1-roto/.45,g=fxx.createRadialGradient(195,320,5,195,320,420);g.addColorStop(0,`rgba(255,240,200,${a})`);g.addColorStop(.25,`rgba(255,150,40,${a*.8})`);g.addColorStop(1,"#0000");fxx.fillStyle=g;fxx.fillRect(0,0,390,844)}fxx.globalCompositeOperation="source-over";
@@ -122,6 +125,8 @@ const Quema=(()=>{const N=150,ru=new Float32Array(N*N);{const g=[4,9,20].map(n=>
     x.putImageData(A,0,0);c.drawImage(t,0,0,N*2,N*2);requestAnimationFrame(f)}};f()}}})();
 
 /* ── Reloj: solo se mueve lo que se ve ── */
-let antes=0,auto=true;
+let antes=0,auto=true,lentos=0,fino=1;
+/* Como mucho 60 veces por segundo, y 30 el camaleón cuando está tranquilo. Si el móvil no llega, se baja la nitidez antes que la fluidez */
+function reloj(n){const d=n-reloj.n,q=$("#kb").closest("#garaje")&&$("#risa").closest("#garaje")?14:27;if(d<q||!$("#menu").hidden||!$("#encuadre").hidden)return;reloj.n=n;if(d<400){lentos=pinza(lentos+(d>46?1:-.34),0,40);if(lentos>=30&&fino>.5){fino-=.25;lentos=0;Kbron.nitido(fino);Risa.nitido(fino)}}fotograma(n)}reloj.n=0;
 function fotograma(n){const T=n/1000,dt=pinza(T-antes,0,.05);antes=T;const ve=i=>$(i).isConnected&&!$(i).closest("#garaje");
- if(ve("#kb"))Kbron.paso(calma?dt*.4:dt,T);if(ve("#risa"))Risa.paso(calma?dt*.2:dt,T);if(ve("#zona"))Maq.paso(dt,T)}
+ if(ve("#kb"))Kbron.paso(calma?dt*.4:dt,T);if(ve("#risa"))Risa.paso(calma?dt*.2:dt,T);if(ve("#zona"))Maq.paso(dt,T);if(ve("#rul"))Ruleta.paso(dt)}

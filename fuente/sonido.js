@@ -44,6 +44,12 @@ const Son=(()=>{const R=Math.random;let ac,sal,eco,ru,F={},nivel=2;
  acierto(){campana(988,0,.22);campana(1318.5,.13,.24);[392,493.9,587.3,784].forEach((f,i)=>cuerda(f,.1+i*.08,.3,{brillo:5000,dur:1.3}))},
  moneda(){campana(2400,0,.14);campana(3200,.09,.16)},
  redoble(){for(let i=0;i<26;i++)ruido(260+R()*80,1.6,.1+i*.012,.002,.05,{t:i*.05});golpe(1.35,110,1)},
+ /* la ruleta */
+ bala(){ruido(2600,3,.2,.002,.05);tono(3400,3300,.09,.001,.35,{t:.02});ruido(1500,2,.3,.001,.05,{t:.2});tono(2100,1900,.12,.001,.18,{t:.2});golpe(.42,210,.5);tiq(.44,2400,.4)},
+ rueda(){ruido(1700,1.1,.3,.03,.3,{f2:3600});for(let i=0;i<8;i++)tiq(.02+i*.026,2600+R()*900,.14)},
+ tope(v=5){const k=pinza(1.25-v/26,.28,1);tiq(0,2300+R()*350,.5*k);golpe(0,175,.3*k*k)},
+ clicseco(){tiq(0,1900,.7);tiq(.012,3300,.45);golpe(.004,230,.5)},
+ tiro1(){F.disparo();tono(2600,2500,.05,.002,1.1,{t:.18})},
  /* cosas pequeñas */
  clic(){ruido(2300,2,.16,.001,.02,{eco:0});tono(380,250,.07,.001,.03,{eco:0})},
  palanca(si){tiq(0,2900);tiq(.07,si?4300:2200,.36);golpe(.075,si?210:150,.12)},

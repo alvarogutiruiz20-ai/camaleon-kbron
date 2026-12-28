@@ -1,5 +1,5 @@
 // Volver atrás, salirse y cancelar, en los dos modos
-import {b,er,mk,sh,tap,U} from './util.mjs';import assert from 'assert';
+import {ruleta,b,er,mk,sh,tap,U} from './util.mjs';import assert from 'assert';
 const at=p=>p.goBack({waitUntil:'commit',timeout:1500}).catch(()=>{}),f=p=>p.evaluate(()=>prueba.P()?.f),ver=(p,t)=>p.waitForSelector('text='+t),oculto=p=>p.evaluate(()=>document.querySelector('#menu').hidden);
 const entra=async(H,n)=>{const p=await mk(H.url(),360,640);await p.fill('#nombre',n);await tap(p,'entra');await ver(p,'Ya estás dentro');return p};
 const parte=process.argv[2];
@@ -19,7 +19,7 @@ if(parte==='1'){ // pantallas sueltas, sala, cancelar y salirse
 if(parte==='2'){ // a mitad de partida
  const H=await mk(undefined,360,640);await tap(H,'nueva:amigos');await H.fill('#nombre','Ana');await tap(H,'crea');await H.waitForSelector('.qr');const ps=[H];for(const n of['Luis','Eva','Paco'])ps.push(await entra(H,n));await ver(H,'4 personas');await tap(H,'empieza');
  const escribe=()=>Promise.all(ps.map(async p=>{for(let k=0;k<3;k++){await p.waitForSelector('#preg');await p.fill('#preg','¿Pregunta '+k+'?');await tap(p,'apunta')}}));
- await escribe();await H.waitForFunction(()=>prueba.P().f==='adivina');await H.waitForTimeout(3600);
+ await escribe();await ruleta(H,ps);await H.waitForFunction(()=>prueba.P().f==='adivina');await H.waitForTimeout(3600);
  const ids=await Promise.all(ps.map(p=>p.evaluate(()=>JSON.parse(localStorage.kb_gente)[0].id)));let a=await H.evaluate(()=>prueba.P().a);
  let A=ps[ids.indexOf(a)];await A.click('button.hj');await A.waitForSelector('[data-a=canta]');await sh(A,'z4',.2);await at(A);await ver(A,'Tu pared');
  const O=ps.find(p=>p!==A&&p!==H);await tap(O,'adel');await O.waitForSelector('#preg');await at(O);await O.waitForSelector('.pared');

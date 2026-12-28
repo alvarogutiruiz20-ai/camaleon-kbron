@@ -33,14 +33,14 @@ const Mosca=(()=>{let m=null,T0=0,pro=Date.now()+7e3;const L=$("#lengua"),mira=(
  return{sale(){if(m)return;L.width=innerWidth*DPR;L.height=innerHeight*DPR;const iz=R()<.5,e=pon("mosca",0,0);m={e,d:4.6+R()*2,f:R()*6,x0:iz?-.1:1.1,x1:iz?.85:.15,y0:.2+R()*.2};T0=performance.now();m.x=m.y=-99;Son.toca("mosca",m.d*.72);paso(T0)},
  mira(){if(m||calma||document.hidden)return;if(!espera()||!$("#menu").hidden||!$("#encuadre").hidden||P?.can){pro=Math.max(pro,Date.now()+6e3);return}if(Date.now()>pro)this.sale()}}})();
 /* El aire del saloon: motas de polvo a la luz de la lámpara */
-if(!calma){let h="";for(let i=0;i<13;i++){const s=.25+R()*.45;h+=`<i style="left:${R()*100}%;top:${20+R()*75}%;width:${s}rem;height:${s}rem;--dx:${(R()-.5)*16}rem;--dy:${-6-R()*16}rem;animation-duration:${9+R()*11}s;animation-delay:${-R()*20}s"></i>`}$("#motas").innerHTML=h}
+if(!calma){let h="";for(let i=0;i<9;i++){const s=.25+R()*.45;h+=`<i style="left:${R()*100}%;top:${20+R()*75}%;width:${s}rem;height:${s}rem;--dx:${(R()-.5)*16}rem;--dy:${-6-R()*16}rem;animation-duration:${9+R()*11}s;animation-delay:${-R()*20}s"></i>`}$("#motas").innerHTML=h}
 /* ── Qué música toca. Dentro de la partida solo suena en el móvil de quien la ha creado, para que no se pisen ── */
 function pianola(){const f=P?.f,s=(Date.now()-desde)/1000,F_=fam();if(document.hidden||Son.nivel<2||v==="entrar"||v==="sala"&&!P||P&&!host||P?.can)return Mus.pon("",1,1,.35);
  if(!P)return Mus.pon(v!=="inicio"&&modo==="familia"?"familia":"portada");
  const p=pinza((P.mi||0)/Math.max(1,P.fa||1),0,1);
- switch(f){case"sala":return Mus.pon(F_?"familia":"sala");case"escribe":return Mus.pon("escribe");case"adivina":return Mus.pon("pared");case"finronda":return Mus.pon("fin");case"fin":return Mus.pon(F_?"familia":"fin");
+ switch(f){case"sala":return Mus.pon(F_?"familia":"sala");case"escribe":return Mus.pon("escribe");case"ruleta":return Mus.pon(P.ru.e==="bala"?"":"pared",1.25,1,.12);case"adivina":return Mus.pon("pared");case"finronda":return Mus.pon("fin");case"fin":return Mus.pon(F_?"familia":"fin");
  case"pillada":case"fallo":return Mus.pon(s<7?"":"pared",1,1,.5);case"responde":return P.poli!==pianola.p&&(pianola.p=P.poli,pianola.t=Date.now()+7500),Date.now()<(pianola.t||0)&&P.otra?Mus.pon("",1,1,.2):Mus.pon("responde",1+p*.9,1+p*1.1);
  case"fpreg":case"iver":case"ipista":return Mus.pon("escribe",1.08);case"fvota":return Mus.pon("escribe",1.2);case"ivota":return Mus.pon("responde",1.35,1.7);case"iadiv":return Mus.pon("pared");case"fdest":return Mus.pon(s<3.6?"":"familia",1,.8,.5);case"ires":return Mus.pon(s<5?"":"familia",1,.8,.5);case"fmarca":return Mus.pon("familia")}
  Mus.pon("")}
-setInterval(pianola,110);setInterval(()=>Mosca.mira(),1000);
+setInterval(pianola,200);setInterval(()=>Mosca.mira(),1000);
 document.addEventListener("visibilitychange",()=>{if(document.hidden){Mus.pon("",1,1,.05);setTimeout(()=>{if(document.hidden)Son.x?.suspend?.()},250)}else if(Son.x)Son.abre()});

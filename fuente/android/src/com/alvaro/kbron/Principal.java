@@ -40,6 +40,7 @@ public class Principal extends Activity {
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        setVolumeControlStream(android.media.AudioManager.STREAM_MUSIC); // los botones de volumen mueven el sonido del juego
         try { arranca(getApplicationContext()); } catch (IOException e) {
             Toast.makeText(this, "No se ha podido abrir el juego. Reinicia el móvil y prueba otra vez.", Toast.LENGTH_LONG).show();
             finish();

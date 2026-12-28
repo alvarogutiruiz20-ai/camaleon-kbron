@@ -2,7 +2,7 @@
  P: lo que ven todos. Nunca lleva quién ha escrito cada cosa hasta que se destapa.
  H: lo que solo sabe este móvil (autores, votos, fotos). No se enseña en ningún sitio, ni a quien crea la partida. */
 let P=null,H=null,net=null,sec="",host=false;
-const SERIE={disf:true,rep:true,miente:true,pct:80,poli:2,int:0,np:1,beber:false,escr:false,imita:true,vueltas:1,wifi:false};
+const SERIE={disf:true,rul:true,miente:true,pct:80,poli:2,int:0,np:1,beber:false,escr:false,imita:true,vueltas:1,wifi:false};
 let O={...SERIE,...disco.lee("o",{})};
 const pj=id=>P?.pl.find(p=>p.id===id)||{n:"Alguien",id:"",c:0},vivos=()=>P.pl.filter(p=>p.on),fam=()=>P?.modo==="familia";
 const limpia=(s,n)=>String(s||"").replace(/\s+/g," ").trim().slice(0,n);
@@ -25,10 +25,16 @@ function mira(){ // ¿han terminado ya todos?
  if(P.f==="escribe"){let c=false;for(const p of P.pl){const k=listo(p.id,P.r);if(p.ok!==k){p.ok=k;c=true}}if(vivos().length>2&&vivos().every(p=>p.ok))return turno();return c}
  const f=vivos().every(p=>p.ok);
  if(P.f==="fpreg"&&f)return aVotar();if(P.f==="fvota"&&f)return destapa();if(P.f==="iver"&&f)return pistas();if(P.f==="ivota"&&f)return cuentaInf()}
-function turno(){const de=id=>P.pl.flatMap(p=>p.id===id?[]:suyas(P.r,p.id,id).slice(0,P.x.np).map(([t,d])=>({t,d,au:p.id})));
+/* La ruleta. Si quien tiene la bala se ha ido, la bala se cambia de hueco entre los que quedan por disparar */
+function cargada(){const{l,i}=P.ru,b=H.bala;if(b>=i&&pj(l[b]).on)return true;const c=l.map((x,k)=>k).filter(k=>k>=i&&pj(l[k]).on&&H.pu.includes(l[k]));if(!c.length)return false;H.bala=uno(c);return true}
+function dispara(){if(P.f!=="ruleta"||P.ru.e)return;if(!cargada())return turno("-");H.rt=Date.now();P.ru={...P.ru,e:P.ru.i===H.bala?"bala":"clic"}}
+function pasaArma(){const{l}=P.ru;let i=P.ru.i+1;while(i<l.length&&!pj(l[i]).on)i++;P.ru={l,i,e:""};if(i>=l.length||!cargada())return turno("-");H.rt=Date.now();escena("ruleta",{ru:P.ru})}
+/* Con «quien» se fuerza a quien le ha tocado la bala. El primero de cada ronda lo decide la ruleta */
+function turno(quien){const de=id=>P.pl.flatMap(p=>p.id===id?[]:suyas(P.r,p.id,id).slice(0,P.x.np).map(([t,d])=>({t,d,au:p.id})));
  const q=vivos().filter(p=>!H.hechos.includes(p.id)&&de(p.id).length);
  if(!q.length)return escena("finronda",{a:"",ql:[]});
- const a=H.hechos.length?q[0]:uno(q);H.hechos.push(a.id);H.l=mezcla(de(a.id));
+ if(!H.hechos.length&&!quien&&P.x.rul&&q.length>1){const l=mezcla(vivos().map(p=>p.id));H.pu=q.map(p=>p.id);H.rt=Date.now();H.bala=l.indexOf(uno(H.pu));return escena("ruleta",{a:"",ql:[],ru:{l,i:0,e:""}})}
+ const a=H.hechos.length?q[0]:q.find(p=>p.id===quien)||uno(q);H.hechos.push(a.id);H.l=mezcla(de(a.id));
  const max=Math.min(intentos(vivos().length),H.l.length);
  escena("adivina",{a:a.id,ql:H.l.map(({t,d})=>({t,d})),est:H.l.map(()=>0),pi:{},q:-1,max,ac:0,ca:false,re:null,rp:"",res:""})}
 /* La pared: q es el papel que se está leyendo (-1, ninguno). En cuanto se contesta uno (ca) ya no se puede acusar. est: 0 clavado, 1 pillado, 2 contestado */
@@ -37,6 +43,7 @@ function canta(i){if(P.est[i]!==0)return;P.ca=true;H.mv=[];H.rps={};H.esc=[];esc
 const falta=()=>Math.max(1,Math.ceil(vivos().filter(p=>p.id!==P.a).length*P.x.pct/100-1e-9)),quedaPoli=()=>P.x.miente&&P.poli<P.x.poli;
 function sigue(){const l=Object.values(H.rps||{});if(!P.rp&&l.length){H.mv=[];H.rps={};H.esc=[];return escena("responde",{rp:uno(l),res:"",mi:0,nrp:0,esc:false,otra:false})}P.est[P.q]=2;aLaPared()}
 function amigos(m,a){const p=pj(m.id);
+ if(P.f==="ruleta"){if(a.tiro&&!P.ru.e&&P.ru.l[P.ru.i]===m.id)return dispara(),1;return}
  if(m.id===P.a){
   if(P.f==="adivina"){if(Array.isArray(a.canta))return canta(a.canta[0]),1;if((a.q===-1||P.est[a.q]===0)&&a.q!==P.q&&!a.acusa){P.q=a.q;return 1}
    if(a.acusa&&!P.ca){const[i,id]=a.acusa,l=H.l[i];if(P.est[i]!==0||!l||id===P.a||!P.pl.some(x=>x.id===id))return;
@@ -46,11 +53,14 @@ function amigos(m,a){const p=pj(m.id);
   else if(P.f==="responde"){if(P.x.escr&&a.res&&!P.res){P.res=limpia(a.res,200);return 1}if(a.sig)return sigue(),1;if(a.bebe&&P.x.beber){P.est[P.q]=2;P.beb=[P.a,P.t];aLaPared();return 1}}
   return}
  if(P.f!=="responde")return;let c;
- if(a.mi&&quedaPoli()&&!H.mv.includes(m.id)&&Date.now()>(H.calma||0)){H.mv.push(m.id);P.mi=H.mv.length;c=1;
-  if(P.mi>=falta()){P.poli++;H.calma=Date.now()+6800;H.mv=[];escena("responde",{mi:0,otra:true,res:"",bum:(P.bum||0)+1})}}
- if(P.x.rep&&!P.rp&&a.rp&&!H.rps[m.id]){H.rps[m.id]=limpia(a.rp,140);P.nrp=Object.keys(H.rps).length;c=1}
- const e=!!a.esc&&!H.rps[m.id]&&!P.rp;if(e!==H.esc.includes(m.id)){H.esc=e?[...H.esc,m.id]:H.esc.filter(x=>x!==m.id);if(P.esc!==H.esc.length>0){P.esc=!P.esc;c=1}}
+ if(a.mi&&quedaPoli()&&!P.otra&&!P.rp&&!H.mv.includes(m.id)&&Date.now()>(H.calma||0)){H.mv.push(m.id);P.mi=H.mv.length;c=1;
+  if(P.mi>=falta()){P.poli++;H.calma=Date.now()+6800;H.mv=[];H.rps={};H.esc=[];escena("responde",{mi:0,otra:true,res:"",nrp:0,esc:false,bum:(P.bum||0)+1})}}
+ if(P.otra&&!P.rp&&a.rp&&!H.rps[m.id]){H.rps[m.id]=limpia(a.rp,140);P.nrp=Object.keys(H.rps).length;c=1}
+ const e=P.otra&&!!a.esc&&!H.rps[m.id]&&!P.rp;if(e!==H.esc.includes(m.id)){H.esc=e?[...H.esc,m.id]:H.esc.filter(x=>x!==m.id);if(P.esc!==H.esc.length>0){P.esc=!P.esc;c=1}}
  return c}
+
+/* El revólver no se queda parado: si alguien no dispara en 25 segundos se dispara solo, y si ha perdido la conexión pasa al siguiente */
+setInterval(()=>{if(!host||P?.f!=="ruleta")return;const{l,i,e}=P.ru,s=Date.now()-(H.rt||0),t=P.t;if(e==="bala"){if(s<3800)return;turno(l[i])}else if(e==="clic"){if(s<2300)return;pasaArma()}else if(!pj(l[i]).on)pasaArma();else if(s>25e3)dispara();else return;cambio()},250);
 
 /* ── Modo familia ── */
 function saca(l,us){let q=l.filter(x=>!us.includes(x));if(!q.length){us.length=0;q=l}const x=uno(q);us.push(x);return x}
@@ -79,7 +89,7 @@ function familia(m,a){const p=pj(m.id),hay=id=>P.pl.some(x=>x.id===id);
 function seVa(id){const p=P.pl.find(x=>x.id===id);if(!p||P.f==="fin")return;P.ido=[p.n,(P.ido?.[1]||0)+1];
  if(P.f==="sala"){P.pl=P.pl.filter(x=>x!==p);return cambio()}
  H.vis[id]=0;p.on=false;const t=P.t;
- if(P.a===id&&["adivina","pillada","fallo","responde"].includes(P.f))turno();else if(P.f==="ipista"&&P.ord[P.i]===id)sigPista();else if(P.f==="iadiv"&&P.re.id===id)resInf(false);
+ if(P.f==="ruleta"&&P.ru.l[P.ru.i]===id)P.ru.e==="bala"?turno():pasaArma();else if(P.a===id&&["adivina","pillada","fallo","responde"].includes(P.f))turno();else if(P.f==="ipista"&&P.ord[P.i]===id)sigPista();else if(P.f==="iadiv"&&P.re.id===id)resInf(false);
  if(P.t===t)mira();cambio()}
 /* Se deja a medias lo que haya y se vuelve a la sala con la misma gente */
 function aLaSala(){P.pl=P.pl.filter(p=>p.on);P.r=0;H.q={};H.l=[];H.re={};H.v={};H.fl=[];H.rps={};escena("sala",{a:"",ql:[],pv:{},re:null,rp:"",res:""});cambio()}

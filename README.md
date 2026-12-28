@@ -8,6 +8,10 @@ Juego de preguntas anónimas para el móvil, con dos modos: amigos y familia. Es
 
 En modo amigos se contesta en voz alta: las preguntas salen clavadas en la pared, se toca un papel, se le da a Responder y a hablar. En los ajustes se puede activar contestar por escrito.
 
+Para ver quién empieza, un revólver con un hueco por jugador y una sola bala va pasando de móvil en móvil: cada uno dispara en el suyo y los demás ven que se está eligiendo turno. A quien le toque la bala, empieza a responder. Si alguien tarda 25 segundos, se dispara solo, y si ha perdido la conexión, pasa al siguiente. Se puede apagar en los ajustes.
+
+El botón ¡MIENTE! desbloquea la repregunta: si lo pulsa el 80 % o más, hay que decir la verdad y contestar además una repregunta anónima. Pasa dos veces por ronda como mucho, y se cambia en los ajustes.
+
 Las preguntas y las fotos van cifradas y no se guarda nada al cerrar la partida. El móvil que crea la partida es el que la lleva, así que no puede cerrarse del todo mientras se juega.
 
 La música suena solo en el móvil que crea la partida, para que no se pisen unos a otros. El altavoz de arriba cambia entre todo, solo efectos y nada.
@@ -17,7 +21,7 @@ La música suena solo en el móvil que crea la partida, para que no se pisen uno
 - `fuente/`: el código. Se cambia ahí y se monta con `python3 fuente/build.py`.
   - `familia.js`: preguntas y palabras del modo familia.
   - `mesa.js`: las reglas. `pantallas.js`: los textos y las pantallas. `estilo.css`: el aspecto.
-  - `sonido.js`: los sonidos. `musica.js`: las siete músicas, compuestas para el juego y tocadas al momento. `gracia.js`: astillas, papeles que vuelan, la mosca, la rodadora y qué música toca en cada pantalla. `escena.js`: el camaleón, el polígrafo y las fotos que se queman.
+  - `sonido.js`: los sonidos. `musica.js`: las siete músicas, compuestas para el juego y tocadas al momento. `gracia.js`: astillas, papeles que vuelan, la mosca, la rodadora y qué música toca en cada pantalla. `ruleta.js`: el revólver y su tambor. `escena.js`: el camaleón, el polígrafo y las fotos que se queman.
   - `android/apk.sh`: monta la app de Android (hay que subir `VERSION` cada vez).
   - `pruebas/`: partidas simuladas con varios móviles.
 
