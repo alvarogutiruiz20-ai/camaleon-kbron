@@ -9,9 +9,9 @@
 <style>
 %%CSS%%
 </style><style id="micara"></style></head><body>
-<div id="fondo"></div>
+<div id="fondo"><div id="motas"></div></div>
 <main id="app"></main>
-<button id="mudo" data-a="mudo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path class="on" d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/><path class="off" d="M17 9.5l5 5M22 9.5l-5 5"/></svg></button>
+<button id="mudo" data-a="mudo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path class="on" d="M16 9a4 4 0 0 1 0 6"/><g class="mu2"><path d="M19.4 16.6V7.6l3 1.4" stroke-width="1.7"/><circle cx="18" cy="16.8" r="1.6" fill="currentColor" stroke="none"/></g><path class="off" d="M17 9.5l5 5M22 9.5l-5 5"/></svg></button>
 <button id="atras" data-a="atras" aria-label="Volver atrás" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></button>
 <div id="garaje" aria-hidden="true">
 <div id="kb"><canvas id="gl" role="img" aria-label="Un camaleón pistolero sentado en un saloon"></canvas><canvas id="humo" width="390" height="844"></canvas></div>
@@ -24,6 +24,7 @@
 <div id="cartel" role="status" hidden></div>
 <div id="portazo" hidden><div class="pu"><i></i><i></i></div></div>
 <div id="encuadre" hidden><h2 class="ti">Tu cara</h2><canvas id="recorte" width="480" height="480"></canvas><p class="c">Muévela con el dedo.</p><input type="range" id="zoom" min="1" max="4" step="0.02" value="1" aria-label="Acercar"><div class="end"><button class="tb" data-a="guardafoto"><span>Esta vale</span></button><button class="txt" data-a="cierrafoto">Mejor otra</button></div></div>
+<div id="aire" aria-hidden="true"></div><canvas id="lengua" aria-hidden="true" hidden></canvas>
 <div id="menu" role="dialog" aria-modal="true" hidden></div>
 <div id="aviso" role="status" hidden></div><div id="net" role="status"></div>
 <script>%%MQTT%%</script>

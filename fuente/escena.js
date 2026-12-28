@@ -53,6 +53,9 @@ const Kbron=(()=>{const cv=$("#gl");cv.width=390*DPR;cv.height=576*DPR;
  const pinta=tapiz(cv,[ARTE.mesa,ARTE.atlas],FSK,["t","resp","cab","chupa","brasa","luz","par","sin_","ga","gb","enc"]),hx=$("#humo").getContext("2d");
  let H=[],ciclo=-1.2,ojos=[-.16,-.7,.2,-.05],meta=[...ojos],tMira=1,tPar=2.2,parp=0,sale=0,hizoS=false,sin=0,ult=0;
  return{sano:false,ojos,humo:()=>H.length,
+ /* sigue algo con la mirada: x e y van de 0 a 1 dentro de su foto */
+ sigue(x,y,s=.25){meta=[pinza((x-.36)*1.5,-.6,.52),pinza((y-.27)*1.6,-.66,.45),pinza((x-.52)*1.1,-.14,.35),pinza((y-.3)*1.5,-.5,.44)];tMira=s},
+ traga(){parp=1;tMira=.5},
  calada(){if((ciclo>4.6||ciclo<0)&&!this.sano){ciclo=0;hizoS=false;Son.toca("calada")}},
  paso(dt,T){if(T-ult>1)sin=this.sano?1:0;ult=T;sin+=((this.sano?1:0)-sin)*Math.min(1,dt*3);if(sin<.004)sin=0;if(sin>.996)sin=1;ciclo+=dt;if(ciclo>9.5){ciclo=0;hizoS=false;if(!this.sano)Son.toca("calada")}
   const c=ciclo,f=1-sin,chu=sua(0,.35,c)*(1-sua(1.6,2,c))*f,exh=sua(2.3,2.6,c)*(1-sua(3.6,4.4,c))*f,br=.28+.1*Math.sin(T*2.3)+chu*(1+.18*Math.sin(T*23))-.1*exh;

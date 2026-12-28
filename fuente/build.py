@@ -12,7 +12,7 @@ css = ':root{' + ''.join('--%s:url(%s);' % (n, foto(n)) for n in rep) + '}\n' + 
 for n in rep: css = css.replace('url(%%' + n.upper() + '%%)', 'var(--' + n + ')')
 for n in ['saloon', 'puertas', 'sinfoto', 'silueta']: css = css.replace('%%' + n.upper() + '%%', foto(n))
 js = 'const ARTE=' + '{' + ','.join('%s:"%s"' % (n, foto(n)) for n in ['mesa', 'atlas', 'risa', 'pie', 'sinfoto', 'silueta']) + '};\n'
-js += '\n'.join(texto(n) for n in ['base.js', 'sonido.js', 'escena.js', 'familia.js', 'mesa.js', 'pantallas.js', 'juego.js'])
+js += '\n'.join(texto(n) for n in ['base.js', 'sonido.js', 'musica.js', 'escena.js', 'familia.js', 'mesa.js', 'pantallas.js', 'gracia.js', 'juego.js'])
 html = texto('src.html')
 for k, v in {'CSS': css, 'MQTT': texto('librerias', 'mqtt.min.js'), 'QR': texto('librerias', 'qrcode.js'), 'JS': js, **{n.upper(): foto(n) for n in ['poli', 'caja', 'brasa', 'tapa']}}.items(): html = html.replace('%%' + k + '%%', v)
 salida = os.path.join(AQUI, '..', 'index.html')

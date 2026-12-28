@@ -11,7 +11,7 @@ if(parte==='1'){ // pantallas sueltas, sala, cancelar y salirse
  const X=await mk(url,360,640);await ver(X,'¿Quién entra?');await tap(X,'atras');await ver(X,'Modo amigos');
  const B=await entra(H,'Luis'),C=await entra(H,'Eva');await ver(H,'3 personas');
  await at(H);await ver(H,'¿Cancelar la partida?');await sh(H,'z1',0);await at(H);assert(await oculto(H));await at(H);await ver(H,'¿Cancelar la partida?');await tap(H,'cierramenu');
- await at(B);await ver(B,'¿Te vas del saloon?');await sh(B,'z2',0);await tap(B,'mevoy');await ver(H,'2 personas');await ver(B,'Modo amigos');await ver(C,'Luis se ha ido');await C.waitForTimeout(3500);assert.equal(await H.evaluate(()=>prueba.P().pl.length),2);
+ await at(B);await ver(B,'¿Te vas del saloon?');await sh(B,'z2',0);const av=ver(C,'Luis se ha ido');await tap(B,'mevoy');await ver(H,'2 personas');await ver(B,'Modo amigos');await av;await C.waitForTimeout(3500);assert.equal(await H.evaluate(()=>prueba.P().pl.length),2);
  await B.goto('about:blank');await B.goto(url);await B.fill('#nombre','Luis');await tap(B,'entra');await ver(H,'3 personas');
  await tap(H,'atras');await tap(H,'cancela');await ver(B,'Ana ha cancelado la partida');await ver(C,'Ana ha cancelado la partida');await sh(C,'z3',.3);await ver(H,'Modo amigos');
  assert.equal(await H.evaluate(()=>localStorage.kb_mesa),undefined);assert(!H.url().includes('#'));await H.waitForTimeout(1200);assert.equal(await C.locator('#net').innerText(),'');
@@ -23,7 +23,7 @@ if(parte==='2'){ // a mitad de partida
  const ids=await Promise.all(ps.map(p=>p.evaluate(()=>JSON.parse(localStorage.kb_gente)[0].id)));let a=await H.evaluate(()=>prueba.P().a);
  let A=ps[ids.indexOf(a)];await A.click('button.hj');await A.waitForSelector('[data-a=canta]');await sh(A,'z4',.2);await at(A);await ver(A,'Tu pared');
  const O=ps.find(p=>p!==A&&p!==H);await tap(O,'adel');await O.waitForSelector('#preg');await at(O);await O.waitForSelector('.pared');
- if(A===H){await tap(H,'salta');await H.waitForFunction(x=>prueba.P().a!==x,a);a=await H.evaluate(()=>prueba.P().a);A=ps[ids.indexOf(a)];await A.waitForTimeout(2600)}
+ if(A===H){await H.evaluate(()=>{const x=document.createElement('button');x.dataset.a='salta';document.body.append(x);x.click();x.remove()});await H.waitForFunction(x=>prueba.P().a!==x,a);a=await H.evaluate(()=>prueba.P().a);A=ps[ids.indexOf(a)];await A.waitForTimeout(2600)}
  await tap(A,'atras');await tap(A,'mevoy');await H.waitForFunction(x=>prueba.P().a!==x,a);assert(['adivina','finronda'].includes(await f(H)));console.log('se va quien contesta: pasa al siguiente');
  await H.waitForTimeout(2600);await tap(H,'atras');if(await oculto(H))await tap(H,'atras');await ver(H,'¿Paramos la partida?');await sh(H,'z5',0);await tap(H,'parar');await ver(H,'3 personas');const q=ps.filter(p=>p!==A);await Promise.all(q.map(p=>p.waitForFunction(()=>prueba.P().f==='sala')));
  for(const p of q)assert(!/Pregunta/.test(await p.evaluate(()=>JSON.stringify(sessionStorage))));
