@@ -1,0 +1,21 @@
+# Camaleón Kbron
+
+Juego de preguntas anónimas para el móvil, con dos modos: amigos y familia. Es una sola página web, sin cuentas ni servidores propios, y también una app de Android.
+
+## Cómo se usa
+- **Con internet:** quien crea la partida abre la web o la app y enseña el QR. Los demás entran con el navegador, sin instalar nada.
+- **Sin internet:** con la app de Android, en «crear partida» se activa jugar sin internet. Los demás se conectan a la misma wifi (o a la que comparte ese móvil) y escanean el QR.
+
+Las preguntas y las fotos van cifradas y no se guarda nada al cerrar la partida. El móvil que crea la partida es el que la lleva, así que no puede cerrarse del todo mientras se juega.
+
+## Qué hay aquí
+- `index.html`: el juego entero. `manifest.json` e `icono.png`: para ponerlo en la pantalla de inicio.
+- `fuente/`: el código. Se cambia ahí y se monta con `python3 fuente/build.py`.
+  - `familia.js`: preguntas y palabras del modo familia.
+  - `mesa.js`: las reglas. `pantallas.js`: los textos y las pantallas. `estilo.css`: el aspecto.
+  - `sonido.js`: los sonidos. `escena.js`: el camaleón, el polígrafo y las fotos que se queman.
+  - `android/apk.sh`: monta la app de Android (hay que subir `VERSION` cada vez).
+  - `pruebas/`: partidas simuladas con varios móviles.
+
+## Cómo se conecta
+Por dos servidores públicos y gratuitos de mensajes (EMQX y HiveMQ). La clave va en el enlace y no pasa por ellos. No tienen garantía: si un día fallan los dos, sigue funcionando el modo sin internet de la app.

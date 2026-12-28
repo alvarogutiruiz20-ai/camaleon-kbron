@@ -1,0 +1,7 @@
+import {b,mk,tap,foto,sh,er,D} from './util.mjs';
+const tam=[[320,568],[360,640],[430,932],[1280,720]];const H=await mk(undefined,...tam[0]);await sh(H,'t0-ini',.5);await tap(H,'nueva:amigos');await H.fill('#nombre','Alejandro José');await foto(H,0);await sh(H,'t0-crear',0);await tap(H,'crea');const ps=[H];
+for(let i=1;i<4;i++){const p=await mk(H.url(),...tam[i]);await p.fill('#nombre','Mari Carmen '+i);await foto(p,i);await tap(p,'entra');ps.push(p)}await H.waitForSelector('text=4 personas');await H.waitForTimeout(1500);await sh(H,'t0-sala',0);await sh(ps[3],'t3-sala',0);await tap(H,'empieza');
+const Q='¿Cuál ha sido la vez que más vergüenza has pasado en tu vida por culpa de alguien de los que estamos aquí sentados esta noche, cabrón?';
+await Promise.all(ps.map(async(p,i)=>{for(let k=0;k<3;k++){await p.waitForSelector('#preg');await p.fill('#preg',Q);await p.locator('[data-a^="dis:"]').nth(1).click();if(!k)await sh(p,`t${i}-esc`,0);await tap(p,'apunta')}}));
+await H.waitForTimeout(2700);const a=await H.evaluate(()=>prueba.P().a);let A;for(const p of ps)if(await p.evaluate(()=>JSON.parse(localStorage.kb_gente)[0].id)===a)A=p;const iA=ps.indexOf(A);
+for(const[i,p]of ps.entries())await sh(p,`t${i}-adi`,0);await tap(A,'canta');await H.waitForTimeout(400);for(const[i,p]of ps.entries())await sh(p,`t${i}-res`,.5);console.log('responde',iA,'errores',er,await Promise.all(ps.map(p=>p.evaluate(()=>[document.documentElement.scrollWidth-innerWidth,document.documentElement.scrollHeight-innerHeight]))));await b.close()

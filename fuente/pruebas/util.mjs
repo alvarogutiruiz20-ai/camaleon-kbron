@@ -1,0 +1,11 @@
+import {createRequire} from 'module';import fs from 'fs';
+const {chromium}=createRequire('/opt/node22/lib/node_modules/x.js')('playwright');
+export const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox','--autoplay-policy=no-user-gesture-required']});
+export const er=[];export const U='http://localhost:9100/';
+export const mk=async(u=U,w=390,h=780,o={})=>{const c=await b.newContext({deviceScaleFactor:o.dpr||1,viewport:{width:w,height:h},hasTouch:true,...o});const p=await c.newPage();p.setDefaultTimeout(9000);p.on('pageerror',e=>er.push(e.message));p.on('console',m=>m.type()==='error'&&!/GL|404/.test(m.text())&&er.push(m.text()));await p.goto(u);await p.evaluate(()=>prueba.para());return p};
+export const D='/tmp/kb';fs.mkdirSync(D,{recursive:true});
+let T=1e4;export const anda=(p,s=1,f=20)=>p.evaluate(([T,n,f])=>{for(let i=0;i<n;i++)prueba.fotograma(T+i*1000/f)},[T+=s*1000,Math.round(s*f),f]);
+export const sh=async(p,n,s=.6)=>{await p.waitForTimeout(300);if(s)await anda(p,s,12);await p.screenshot({path:`${D}/${n}.jpg`,type:'jpeg',quality:80})};
+export const tap=(p,a)=>p.locator(`[data-a="${a}"]`).first().click();
+export const elige=async(p,sel,f)=>{const[c]=await Promise.all([p.waitForEvent('filechooser'),p.waitForSelector(sel,{state:'attached'}).then(()=>p.evaluate(s=>document.querySelector(s).click(),sel))]);await c.setFiles(f)};
+export const foto=async(p,i,sel='input[data-foto]:not([capture])')=>{await elige(p,sel,`/tmp/cara${i%4}.jpg`);await p.waitForSelector('#encuadre:not([hidden])');await tap(p,'guardafoto')};
