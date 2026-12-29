@@ -159,3 +159,5 @@ body:has(#net:not(:empty)) #app{padding-bottom:5.4rem}body:has(#net:not(:empty))
 @media (prefers-reduced-motion:reduce){*,::before,::after{animation-duration:.01s!important;animation-delay:0s!important;transition:none!important}#portazo,#cartel{animation-duration:2s!important}}
 .lin2{display:flex;align-items:center;gap:1.2rem}.lin2 .ft{width:5.4rem;padding:.3rem!important}.lin2 span:not(.ft){flex:1}.lin2 .mini{position:relative}
 @media(min-width:700px){#kb{-webkit-mask:linear-gradient(90deg,#0000,#000 22%,#000 78%,#0000);mask:linear-gradient(90deg,#0000,#000 22%,#000 78%,#0000)}}
+.gar{display:block;width:100%;fill:none;stroke:#3a2413;stroke-width:1.15;stroke-linecap:round;opacity:.72}
+.cla .corta{padding-top:4.6rem}.ant{font-size:1.7rem;color:var(--s)}

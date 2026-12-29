@@ -12,17 +12,15 @@ const autor=()=>H.evaluate(()=>{const P=prueba.P();return prueba.H().l.map(x=>x.
 const fuga=async()=>{for(const p of ps.slice(1)){const s=await p.evaluate(()=>JSON.stringify(prueba.P()));assert(!/"au"/.test(s))}};
 let turnos=0,ant='';for(let z=0;z<200;z++){let s=await st(H);if(s.f==='finronda')break;const ai=id.indexOf(s.a),A=ps[ai],O=ps.filter(p=>p!==A);await A.waitForFunction(t=>prueba.P().t>=t,s.t);
  if(s.f==='adivina'){if(s.a!==ant){ant=s.a;turnos++;await A.waitForTimeout(1500);assert.equal(s.q,-1);assert.equal(await A.locator('.hj').count(),4);assert.equal(await O[0].locator('button.hj').count(),0);await A.waitForTimeout(700);await una(A,'11a',0);await A.waitForTimeout(1500)}
-  await una(A,'11',.2);if(s.est.includes(2))await una(A,'11b',.2);if(s.est.includes(1)){await una(A,'11c',.2);await una(O[1],'11d',.2)}await una(O[0],'12',.2);await fuga();const au=await autor(),ca=await H.evaluate(()=>prueba.P().ca),libres=s.est.map((x,i)=>i).filter(i=>s.est[i]===0),i=libres[z%libres.length];
-  if(!shots.has('vuelve')){shots.add('vuelve');await A.click(`[data-a="abre:${libres[0]}"]`);await A.waitForSelector('[data-a=canta]');await tap(A,'atras');await A.waitForSelector('text=Tu pared')}
-  await A.click(`[data-a="abre:${i}"]`);await O[0].waitForFunction(i=>prueba.P().q===i,i);await A.waitForSelector('[data-a=canta]');await una(A,ca?'12c':'12a');await una(O[0],'12b');
-  if(ca){assert.equal(await A.locator('[data-a^="sos:"]').count(),0);await A.evaluate(()=>0);await tap(A,'canta')}
-  else if(turnos===2)await tap(A,'canta');
-  else{const bien=turnos===1||turnos===4;let x=au[i];if(!bien){const d=await A.evaluate(()=>prueba.P().ql[prueba.P().q].d);x=d&&d!==au[i]?d:id.find(k=>k!==au[i]&&k!==s.a)}
-   await A.click(`[data-a="sos:${x}"]`);await una(A,'13');await tap(A,'acusa')}
-  await H.waitForFunction(t=>prueba.P().t>t,s.t)}
+  await una(A,'11',.2);if(s.est.includes(2))await una(A,'11b',.2);if(s.est.includes(1)){await una(A,'11c',.2);await una(O[1],'11d',.2)}await una(O[0],'12',.2);await fuga();const libres=s.est.map((x,i)=>i).filter(i=>s.est[i]===0),i=libres[z%libres.length];
+  for(const p of[A,O[0]]){const v=await p.evaluate(()=>[prueba.P().ql.map(q=>q.t),document.querySelector('.pared').innerText]);s.est.forEach((e,k)=>assert.equal(!!v[0][k],e!==0,'nota tapada'));if(s.est.every(e=>!e))assert(!/R1/.test(v[1]))}
+  await A.click(`[data-a="abre:${i}"]`);await H.waitForFunction(t=>prueba.P().t>t,s.t);assert.equal((await st(H)).f,'responde');await A.waitForSelector('[data-a=sig]');await O[0].waitForSelector('#h-zona #boton');assert.equal(await O[0].locator('[data-a^="sos:"]').count(),0)}
  else if(s.f==='pillada'){await A.waitForTimeout(1700);await una(A,'14a',.2);await A.waitForTimeout(2500);await una(A,'14');await una(O[0],'15');if(await A.locator('[data-a=sigo]').count()&&turnos===1)await tap(A,'sigo');else await tap(A,'planto');await H.waitForFunction(t=>prueba.P().t>t,s.t)}
- else if(s.f==='fallo'){await una(A,'16',1);await una(O[0],'17',1);await tap(A,'planto');await H.waitForFunction(t=>prueba.P().t>t,s.t)}
- else if(s.f==='responde'){await una(A,'18');await una(O[0],'19',1);
+ else if(s.f==='fallo'){const q0=s.q;await una(A,'16',1);await una(O[0],'17',1);await tap(A,'planto');await H.waitForFunction(t=>prueba.P().t>t,s.t);const y=await st(H);assert.equal(y.f+y.q,'responde'+q0);assert.equal(y.est[q0],0)}
+ else if(s.f==='responde'){const ca=await H.evaluate(()=>prueba.P().ca),i=s.q;await una(A,ca?'18':'12a');await una(O[0],'19',1);
+  if(ca)assert.equal(await A.locator('[data-a^="sos:"]').count(),0);
+  else if(turnos!==2){const au=await autor(),bien=turnos===1||turnos===4;let x=au[i];if(!bien){const d=await A.evaluate(()=>prueba.P().ql[prueba.P().q].d);x=d&&d!==au[i]?d:id.find(k=>k!==au[i]&&k!==s.a)}
+   await A.click(`[data-a="sos:${x}"]`);await una(A,'13');await tap(A,'acusa');await H.waitForFunction(t=>prueba.P().t>t,s.t);continue}
   assert.equal(await O[0].locator('#rep').count(),0);
   if(s.poli<2&&turnos>=2&&!s.rp){for(const[k,p]of O.entries()){await p.waitForSelector('#h-zona #boton');await p.evaluate(()=>document.querySelector('#boton').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true})));await p.waitForTimeout(150);if(k===2){assert.equal(await O[0].locator('#rep').count(),0);await sh(O[3],'23-'+s.poli,2);await una(O[0],'24',1)}}
    await H.waitForFunction(x=>prueba.P().poli>x,s.poli);await A.waitForTimeout(300);await anda(A,1.6);await A.screenshot({path:D+'/25.jpg',type:'jpeg'});await anda(O[0],1.7);await O[0].screenshot({path:D+'/26.jpg',type:'jpeg'});console.log('revienta',(await st(H)).poli);
@@ -33,7 +31,7 @@ let turnos=0,ant='';for(let z=0;z<200;z++){let s=await st(H);if(s.f==='finronda'
   else if(s.poli===2&&!s.rp)await una(O[0],'28b',.5);
   if(turnos===3&&!shots.has('ade')){shots.add('ade');await tap(O[0],'adel');await una(O[0],'29',0);await escribe(O[0],ps.indexOf(O[0]),2,'R2');await una(O[0],'30',0)}
   if(turnos===4&&!shots.has('rl')){shots.add('rl');await H.reload();await H.waitForTimeout(900);await H.waitForFunction(()=>prueba.P());await H.evaluate(()=>prueba.para());await ps[1].reload();await ps[1].waitForFunction(()=>prueba.P());await ps[1].evaluate(()=>prueba.para());console.log('recarga',(await st(H)).f,(await st(ps[1])).f);await H.waitForFunction(()=>prueba.P().pl.filter(p=>p.h).length===4);continue}
-  const s3=await st(H);await A.waitForSelector('[data-a=sig]');await tap(A,'sig');await H.waitForFunction(t=>prueba.P().t>t,s3.t)}}
+  const s3=await st(H);await A.waitForSelector('[data-a=sig]');await A.waitForTimeout(650);await tap(A,'sig');await H.waitForFunction(t=>prueba.P().t>t,s3.t)}}
 console.log('turnos',turnos,await st(H));assert.equal(turnos,5);await sh(H,'31',1);await tap(H,'otraronda');await H.waitForSelector('text=Ronda 2');await H.waitForTimeout(500);console.log('listos ronda 2',await H.evaluate(()=>prueba.P().pl.filter(p=>p.ok).length));
 console.log('ancho',await Promise.all(ps.map(p=>p.evaluate(()=>document.documentElement.scrollWidth-innerWidth))));
 await H.evaluate(()=>{const x=document.createElement('button');x.dataset.a='cierra';document.body.append(x);x.click()});await ps[1].waitForSelector('text=El saloon ha cerrado');await sh(ps[1],'32',1);console.log('queda guardado',await H.evaluate(()=>[localStorage.kb_mesa?.length,JSON.stringify(prueba.H().q)]),await ps[1].evaluate(()=>sessionStorage['kb_mio_'+JSON.parse(localStorage.kb_gente)[0].id].slice(0,30)));

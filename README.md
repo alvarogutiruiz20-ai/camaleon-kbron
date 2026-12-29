@@ -6,7 +6,7 @@ Juego de preguntas anónimas para el móvil, con dos modos: amigos y familia. Es
 - **Con internet:** quien crea la partida abre la web o la app y enseña el QR. Los demás entran con el navegador, sin instalar nada.
 - **Sin internet:** con la app de Android, en «crear partida» se activa jugar sin internet. Los demás se conectan a la misma wifi (o a la que comparte ese móvil) y escanean el QR.
 
-En modo amigos se contesta en voz alta: las preguntas salen clavadas en la pared, se toca un papel, se le da a Responder y a hablar. En los ajustes se puede activar contestar por escrito.
+En modo amigos se contesta en voz alta: las preguntas salen clavadas en la pared y nadie puede leerlas. Al tocar una nota se abre, y desde ese momento toca contestarla: los demás la leen y ya pueden darle a ¡MIENTE! Mientras no se haya contestado ninguna, al abrir una nota se puede acusar a quien la ha escrito. En los ajustes se puede activar contestar por escrito.
 
 Para ver quién empieza, un revólver con un hueco por jugador y una sola bala va pasando de móvil en móvil: cada uno dispara en el suyo y los demás ven que se está eligiendo turno. A quien le toque la bala, empieza a responder. Si alguien tarda 25 segundos, se dispara solo, y si ha perdido la conexión, pasa al siguiente. Se puede apagar en los ajustes.
 

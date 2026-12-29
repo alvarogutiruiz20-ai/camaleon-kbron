@@ -21,7 +21,7 @@ if(parte==='2'){ // a mitad de partida
  const escribe=()=>Promise.all(ps.map(async p=>{for(let k=0;k<3;k++){await p.waitForSelector('#preg');await p.fill('#preg','¿Pregunta '+k+'?');await tap(p,'apunta')}}));
  await escribe();await ruleta(H,ps);await H.waitForFunction(()=>prueba.P().f==='adivina');await H.waitForTimeout(3600);
  const ids=await Promise.all(ps.map(p=>p.evaluate(()=>JSON.parse(localStorage.kb_gente)[0].id)));let a=await H.evaluate(()=>prueba.P().a);
- let A=ps[ids.indexOf(a)];await A.click('button.hj');await A.waitForSelector('[data-a=canta]');await sh(A,'z4',.2);await at(A);await ver(A,'Tu pared');
+ let A=ps[ids.indexOf(a)];await A.click('button.hj');await A.waitForSelector('[data-a=sig]');await sh(A,'z4',.2);await at(A);await A.waitForSelector('#menu:not([hidden])');await tap(A,'cierramenu');await A.waitForTimeout(700);await tap(A,'sig');await ver(A,'Tu pared');
  const O=ps.find(p=>p!==A&&p!==H);await tap(O,'adel');await O.waitForSelector('#preg');await at(O);await O.waitForSelector('.pared');
  if(A===H){await H.evaluate(()=>{const x=document.createElement('button');x.dataset.a='salta';document.body.append(x);x.click();x.remove()});await H.waitForFunction(x=>prueba.P().a!==x,a);a=await H.evaluate(()=>prueba.P().a);A=ps[ids.indexOf(a)];await A.waitForTimeout(2600)}
  await tap(A,'atras');await tap(A,'mevoy');await H.waitForFunction(x=>prueba.P().a!==x,a);assert(['adivina','finronda'].includes(await f(H)));console.log('se va quien contesta: pasa al siguiente');
