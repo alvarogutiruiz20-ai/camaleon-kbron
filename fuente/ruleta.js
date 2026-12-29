@@ -29,6 +29,7 @@ void main(){vec2 p=(vec2(v.x,1.-v.y)*2.-1.)*1.08;p.y-=.05;rr=n<5.?.50:n<9.?.55:.
  c=c+l*(1.-c.a);float so=smoothstep(.34,-.2,length((p+vec2(-.03,.17))*vec2(1.,1.04))-.86)*.75;c=c+vec4(0.,0.,0.,so)*(1.-c.a);
  c.rgb+=tiro*vec3(1.,.62,.25)*c.a*.5*exp(-length(p)*1.5);gl_FragColor=c;}`;
  const pinta=tapiz(cv,[],FS,["ang","n","vel","den","tiro","ba"]);let key="",t0=0,n=6,base=0,meta=0,tp=0,ant=0,ult=0,den=0,fogon=0,fin="",sola=false,T=[];
+ let dib="";
  const pieza=(i,k,o)=>$(i)?.animate(k,{fill:"forwards",...o}),luego=(ms,f)=>T.push(setTimeout(()=>{if($("#arma"))f()},ms));
  /* se arma el martillo y el tambor avanza un hueco */
  function amartilla(){if(tp||fin)return;tp=performance.now();base=meta;meta=base+1;Son.toca("amartilla");vibra(20);pieza("#martillo",[{transform:"none"},{transform:"rotate(27deg)"}],{duration:380,easing:"cubic-bezier(.5,0,.3,1)"});pieza("#gatillo",[{transform:"none"},{transform:"rotate(7deg)"}],{duration:380});pieza("#arma",[{transform:"none"},{transform:"rotate(-1.6deg) scale(1.02)"}],{duration:420,easing:"ease-out"})}
@@ -37,8 +38,8 @@ void main(){vec2 p=(vec2(v.x,1.-v.y)*2.-1.)*1.08;p.y-=.05;rr=n<5.?.50:n<9.?.55:.
   else{fogon=1;den=1;Son.toca("tiro1");vibra([260,60,120]);pieza("#arma",[{transform:"rotate(-1.6deg) scale(1.02)"},{transform:"translate(2.4rem,-1.6rem) rotate(13deg) scale(1.05)",offset:.12},{transform:"translate(.4rem,0) rotate(4deg)",offset:.45},{transform:"none"}],{duration:900,easing:"ease-out"});
    if(!calma){mueve(pon("fogo",0,0),[{opacity:.9},{opacity:0}],{duration:520,easing:"ease-out"});$("#app").animate([{transform:"none"},{transform:"translate(-.9rem,.5rem)"},{transform:"translate(.8rem,-.4rem)"},{transform:"translate(-.4rem,.2rem)"},{transform:"none"}],{duration:380});
     const a=$("#arma")?.getBoundingClientRect();if(a){const x=a.left+a.width*.01,y=a.top+a.height*.155;mueve(pon("llama",x,y),[{transform:"translate(-88%,-50%) scale(.3)",opacity:1},{transform:"translate(-88%,-50%) scale(1.15)",opacity:1,offset:.3},{transform:"translate(-88%,-50%) scale(1.3)",opacity:0}],{duration:230});for(let i=0;i<9;i++)mueve(pon("polvo",x,y,"width:13rem;height:13rem"),[{transform:"translate(-50%,-50%) scale(.2)",opacity:.75},{transform:`translate(${-60+(R()-.6)*90}%,${-70-R()*110}%) scale(${1+R()*1.3})`,opacity:0}],{duration:1200+R()*1300,easing:"ease-out"})}}}}
- return{/* k: el turno; h: cuántos huecos; i: cuántos se han gastado ya */
- va(k,h,i){if(key===k||!$("#arma"))return;key=k;n=h;T.forEach(clearTimeout);T=[];t0=performance.now();tp=0;fin="";fogon=0;den=0;sola=i===0;base=meta=sola?0:i;ant=ult=meta;
+ return{nitido(k){cv.width=cv.height=L*DPR*k;dib=""},/* k: el turno; h: cuántos huecos; i: cuántos se han gastado ya */
+ va(k,h,i){if(key===k||!$("#arma"))return;key=k;dib="";n=h;T.forEach(clearTimeout);T=[];t0=performance.now();tp=0;fin="";fogon=0;den=0;sola=i===0;base=meta=sola?0:i;ant=ult=meta;
   pieza("#arma",[{transform:"translateX(42rem) rotate(18deg)",opacity:0},{transform:"translateX(-.8rem) rotate(-2deg)",opacity:1,offset:.75},{transform:"none",opacity:1}],{duration:calma?1:620,easing:"cubic-bezier(.2,.8,.3,1)"});
   if(sola){base=0;meta=n*Math.max(2,Math.ceil(16/n));luego(200,()=>Son.toca("bala"));luego(950,()=>Son.toca("rueda"))}else Son.toca("enfunda")},
  /* cuando: el momento en que se puso el dedo. Un toque que venía de antes, o con el tambor aún girando, no dispara */
@@ -47,4 +48,5 @@ void main(){vec2 p=(vec2(v.x,1.-v.y)*2.-1.)*1.08;p.y-=.05;rr=n<5.?.50:n<9.?.55:.
  pasa(e){if(fin||!$("#arma"))return;if(!tp){t0=Math.min(t0,performance.now()-4e3);amartilla()}fin=e;luego(Math.max(0,760-(performance.now()-tp)),()=>cae(e))},
  paso(dt){const y=performance.now(),s=(y-t0)/1000;let u,b=0;if(tp)u=base+sua(0,.34,(y-tp)/1000);else if(sola){const k=calma?+(s>1):1-(1-pinza((s-.95)/2.3,0,1))**3;u=meta*k;den=sua(.12,.4,s)*(1-sua(1.15,1.5,s));b=u}else u=meta;
   if(fin==="bala")b=0;const i=Math.round(u);if(i!==ult){if(!tp||s<99)Son.toca("tope",Math.abs(u-ant)/Math.max(.001,dt));ult=i}const ve=(u-ant)*6.28318/n;ant=u;fogon*=Math.exp(-dt*3);
-  pinta({ang:-(u%n)*6.28318/n,n,vel:pinza(Math.abs(ve)*.9,0,.9),den,tiro:fogon,ba:fin==="bala"?0:-(b%n)*6.28318/n})}}})();
+  /* Quieto no se vuelve a dibujar: el móvil descansa mientras alguien se lo piensa */
+  if(fogon<.004)fogon=0;const o={ang:-(u%n)*6.28318/n,n,vel:pinza(Math.abs(ve)*.9,0,.9),den,tiro:fogon,ba:fin==="bala"?0:-(b%n)*6.28318/n},d=Object.values(o).map(x=>x.toFixed(4)).join();if(d===dib)return;pinta(o);if(pinta.ya)dib=d}}})();

@@ -1,6 +1,7 @@
 /* ══ El móvil que lleva la partida ══
  P: lo que ven todos. Nunca lleva quién ha escrito cada cosa hasta que se destapa.
  H: lo que solo sabe este móvil (autores, votos, fotos). No se enseña en ningún sitio, ni a quien crea la partida. */
+const CABEN=16;
 let P=null,H=null,net=null,sec="",host=false;
 const SERIE={disf:true,rul:true,miente:true,pct:80,poli:2,int:0,np:1,beber:false,escr:false,imita:true,vueltas:1,wifi:false};
 let O={...SERIE,...disco.lee("o",{})};
@@ -60,7 +61,7 @@ function amigos(m,a){const p=pj(m.id);
  return c}
 
 /* El revólver no se queda parado: si alguien no dispara en 25 segundos se dispara solo, y si ha perdido la conexión pasa al siguiente */
-setInterval(()=>{if(!host||P?.f!=="ruleta")return;const{l,i,e}=P.ru,s=Date.now()-(H.rt||0),t=P.t;if(e==="bala"){if(s<3800)return;turno(l[i])}else if(e==="clic"){if(s<2300)return;pasaArma()}else if(!pj(l[i]).on)pasaArma();else if(s>25e3)dispara();else return;cambio()},250);
+setInterval(()=>{if(!host||P?.f!=="ruleta"||sinRed())return;const{l,i,e}=P.ru,s=Date.now()-(H.rt||0),t=P.t;if(e==="bala"){if(s<3800)return;turno(l[i])}else if(e==="clic"){if(s<2300)return;pasaArma()}else if(!pj(l[i]).on)pasaArma();else if(s>25e3)dispara();else return;cambio()},250);
 
 /* ── Modo familia ── */
 function saca(l,us){let q=l.filter(x=>!us.includes(x));if(!q.length){us.length=0;q=l}const x=uno(q);us.push(x);return x}
@@ -100,7 +101,8 @@ function recibe(m){if(!P||!m.id||P.fuera.includes(m.id))return;
  if(m.foto){if(typeof m.foto==="string"&&/^data:image\/(jpeg|webp);base64,[\w+/=]+$/.test(m.foto)&&m.foto.length<90000&&P.pl.some(p=>p.id===m.id)){H.fotos[m.id]={h:m.h,d:m.foto};pj(m.id).h=m.h;ponFoto(m.id,m.h,m.foto);cambio()}return}
  if((H.ult[m.id]||0)>=m.k)return;H.ult[m.id]=m.k;H.vis[m.id]=Date.now();
  let p=P.pl.find(x=>x.id===m.id),c=false;const n=limpia(m.n,14);
- if(!p){if(!n||P.pl.length>=16||P.f==="fin"||!/^[0-9a-f]{12}$/.test(m.id))return;p={id:m.id,n,h:"",on:true,pts:0,ok:false,c:[...Array(16).keys()].find(i=>!P.pl.some(x=>x.c===i))};let i=2;while(P.pl.some(x=>x.n===p.n))p.n=n+" "+i++;P.pl.push(p);c=true}
+ if(!p&&n&&P.pl.length>=CABEN&&P.f==="sala"){const f=P.pl.findIndex(x=>!x.on);if(f>0)P.pl.splice(f,1)}
+ if(!p){if(!n||P.pl.length>=CABEN||P.f==="fin"||!/^[0-9a-f]{12}$/.test(m.id))return;p={id:m.id,n,h:"",on:true,pts:0,ok:false,c:[...Array(CABEN).keys()].find(i=>!P.pl.some(x=>x.c===i))};let i=2;while(P.pl.some(x=>x.n===p.n))p.n=n+" "+i++;P.pl.push(p);c=true}
  if(!p.on){p.on=true;c=true}
  if(!m.h&&p.h&&!m.fh){p.h="";c=true}
  for(const id of m.pide||[]){const f=H.fotos[id];if(f&&Date.now()-(H.env[id]||0)>1500){H.env[id]=Date.now();net?.di({ft:id,h:f.h,d:f.d})}}
@@ -109,4 +111,7 @@ function recibe(m){if(!P||!m.id||P.fuera.includes(m.id))return;
  if(m.t===P.t&&m.a&&(fam()?familia:amigos)(m,m.a))c=true;
  const t=P.t;if(mira()===true||P.t!==t)c=true;
  if(c)cambio()}
-setInterval(()=>{if(!sec)return;habla();if(host&&P){let c=false;for(const p of P.pl){const on=gente.some(g=>g.id===p.id)||Date.now()-(H.vis[p.id]||0)<15000;if(p.on!==on){p.on=on;c=true}}if(c){mira();cambio()}else emite()}},2500);
+setInterval(()=>{if(!sec)return;habla();if(host&&P){let c=false;
+ /* Si es este móvil el que se queda sin señal, o dejan de llegar todos a la vez, nadie se ha ido: la partida espera */
+ const ot=P.pl.filter(p=>!gente.some(g=>g.id===p.id)&&p.on);if(sinRed()||ot.length>1&&ot.every(p=>Date.now()-(H.vis[p.id]||0)>6000)){H.rt=Date.now();for(const p of ot)H.vis[p.id]=Math.max(H.vis[p.id]||0,Date.now()-9000)}
+ for(const p of P.pl){const on=gente.some(g=>g.id===p.id)||Date.now()-(H.vis[p.id]||0)<15000;if(p.on!==on){p.on=on;c=true}}if(c){mira();cambio()}else emite()}},2500);

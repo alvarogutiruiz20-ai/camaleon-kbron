@@ -1,0 +1,6 @@
+// Pasa todas las láminas de «Cómo se juega» en un tamaño. node guia.mjs 360 640
+import {b,er,tap,U,D,revisa} from './util.mjs';import assert from 'assert';const w=+process.argv[2]||360,h=+process.argv[3]||640,c=await b.newContext({viewport:{width:w,height:h},hasTouch:true,deviceScaleFactor:1}),p=await c.newPage();p.setDefaultTimeout(9000);p.on('pageerror',e=>er.push(e.message));p.on('console',m=>m.type()==='error'&&!/GL/.test(m.text())&&er.push(m.text()));await p.goto(U);
+const alto=async n=>{const x=await p.evaluate(()=>document.documentElement.scrollHeight-innerHeight);if(x>1)console.log('no cabe',n,x)};
+for(const[m,q]of[['amigos',12],['familia',8]]){await tap(p,'ve:reglas');await p.waitForSelector(`[data-a="guia:${m}"]`);await p.waitForTimeout(700);if(m==='amigos')await p.screenshot({path:`${D}/g${w}-0.jpg`,type:'jpeg'});await tap(p,'guia:'+m);
+ for(let i=1;i<=q;i++){await p.waitForTimeout(m==='amigos'&&i===7?6200:750);await p.screenshot({path:`${D}/g${w}-${m[0]}${i}.jpg`,type:'jpeg'});await revisa(p,m[0]+i);await alto(m[0]+i);if(i===3){await tap(p,'atras');await p.waitForTimeout(150);await p.mouse.click(w/2,h*.4);await p.waitForTimeout(150)}await p.mouse.click(w/2,h*.4)}await p.waitForSelector('[data-a="ve:reglas"]')}
+console.log(w,'guía bien',er);await b.close()

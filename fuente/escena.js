@@ -6,7 +6,7 @@ function tapiz(cv,imgs,fs,nombres){
  let gl,U={},listo=false,fotos=null,yendo=false;
  /* Las fotos se abren fuera del hilo principal para que la portada no dé tirones. Si el navegador no sabe, se abren como siempre */
  const abre=async s=>{try{return await createImageBitmap(await(await fetch(s)).blob(),{premultiplyAlpha:"none",colorSpaceConversion:"none"})}catch{const i=new Image();i.src=s;await i.decode();return i}};
- const prepara=()=>{if(yendo)return;yendo=true;Promise.all(imgs.map(abre)).then(f=>{fotos=f;monta()}).catch(()=>{yendo=false})};
+ const prepara=()=>{if(yendo)return;yendo=true;Promise.all(imgs.map(abre)).then(f=>{fotos=f;monta()}).catch(()=>setTimeout(()=>{yendo=false},2500))};
  const VS="attribute vec2 a;varying vec2 v;void main(){v=vec2(a.x*.5+.5,.5-a.y*.5);gl_Position=vec4(a,0.,1.);}";
  function monta(){gl=cv.getContext("webgl",{antialias:false,depth:false,stencil:false,powerPreference:"low-power"});if(!gl){cv.style.background=`url(${imgs[0]}) 47% 0/auto 100%`;cv.classList.add("ya");return}
   const sh=(k,x)=>{const o=gl.createShader(k);gl.shaderSource(o,x);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(o));return o},p=gl.createProgram();
@@ -91,7 +91,7 @@ const Maq=(()=>{const $i=i=>document.getElementById(i),px=$i("pol").getContext("
  const chispas=(n,x,y,f)=>{for(let i=0;i<n;i++){const a=R()*6.28,v=f*(.3+R());chis.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-f*.5,v:.3+R()*.9,g:1+R()*2})}};
  function revienta(){roto=.001;meta=0;sacude=26;Son.toca("boom");chispas(110,195,330,330);for(let i=0;i<34;i++){const a=R()*6.28,v=40+R()*130;echa(F2,195+(R()-.5)*50,320+(R()-.5)*60,Math.cos(a)*v,Math.sin(a)*v-30,40,130+R()*110,1.6+R()*2.4,.75,{fr:1.4})}$i("maq").style.transform="rotate(-7deg) translateY(8px)";$i("mal").classList.add("si");$i("otravez").classList.add("si");vibra([300,80,400])}
  function repon(){roto=0;nivel=0;traza=[];ang=-140;vel=0;$i("maq").style.transform="";$i("mal").classList.remove("si");$i("otravez").classList.remove("si")}
- return{limpia(){meta=0;aCaer=0;repon();F2.length=chis.length=0},estado:()=>({nivel,roto,meta}),
+ return{nitido(k){px.canvas.width=730*k;px.canvas.height=1180*k;px.setTransform(k,0,0,k,0,0);fxx.canvas.width=390*k;fxx.canvas.height=844*k;fxx.setTransform(k,0,0,k,0,0)},limpia(){meta=0;aCaer=0;repon();F2.length=chis.length=0},estado:()=>({nivel,roto,meta}),
  apaga(x){muerta=x;$i("zona").classList.toggle("averia",x)},
  votos(k){k=Math.min(4.6,k);if(roto||aCaer)return;if(k>meta){golpe=1;Son.toca("pulsa",k);vibra(45);chispas(5+k*5,195,300,120+k*20)}meta=k},
  estalla(){if(roto)return;golpe=1;meta=5;nivel=Math.max(nivel,3.2);Son.toca("sirena");aCaer=1.1},
@@ -126,7 +126,8 @@ const Quema=(()=>{const N=150,ru=new Float32Array(N*N);{const g=[4,9,20].map(n=>
 
 /* ── Reloj: solo se mueve lo que se ve ── */
 let antes=0,auto=true,lentos=0,fino=1;
+const afina=k=>{fino=k;for(const x of[Kbron,Risa,Maq,Ruleta])x.nitido(k)};
 /* Como mucho 60 veces por segundo, y 30 el camaleón cuando está tranquilo. Si el móvil no llega, se baja la nitidez antes que la fluidez */
-function reloj(n){const d=n-reloj.n,q=$("#kb").closest("#garaje")&&$("#risa").closest("#garaje")?14:27;if(d<q||!$("#menu").hidden||!$("#encuadre").hidden)return;reloj.n=n;if(d<400){lentos=pinza(lentos+(d>46?1:-.34),0,40);if(lentos>=30&&fino>.5){fino-=.25;lentos=0;Kbron.nitido(fino);Risa.nitido(fino)}}fotograma(n)}reloj.n=0;
+function reloj(n){const d=n-reloj.n,q=$("#kb").closest("#garaje")&&$("#risa").closest("#garaje")&&(fino>.8||$("#zona").closest("#garaje"))?14:27;if(d<q||!$("#menu").hidden||!$("#encuadre").hidden)return;reloj.n=n;if(d<400){lentos=pinza(lentos+(d>46?1:-.34),0,40);if(lentos>=30&&fino>.5){afina(fino-.25);lentos=0}}fotograma(n)}reloj.n=0;
 function fotograma(n){const T=n/1000,dt=pinza(T-antes,0,.05);antes=T;const ve=i=>$(i).isConnected&&!$(i).closest("#garaje");
  if(ve("#kb"))Kbron.paso(calma?dt*.4:dt,T);if(ve("#risa"))Risa.paso(calma?dt*.2:dt,T);if(ve("#zona"))Maq.paso(dt,T);if(ve("#rul"))Ruleta.paso(dt)}
