@@ -41,7 +41,8 @@ void main(){vec2 p=(vec2(v.x,1.-v.y)*2.-1.)*1.08;p.y-=.05;rr=n<5.?.50:n<9.?.55:.
  va(k,h,i){if(key===k||!$("#arma"))return;key=k;n=h;T.forEach(clearTimeout);T=[];t0=performance.now();tp=0;fin="";fogon=0;den=0;sola=i===0;base=meta=sola?0:i;ant=ult=meta;
   pieza("#arma",[{transform:"translateX(42rem) rotate(18deg)",opacity:0},{transform:"translateX(-.8rem) rotate(-2deg)",opacity:1,offset:.75},{transform:"none",opacity:1}],{duration:calma?1:620,easing:"cubic-bezier(.2,.8,.3,1)"});
   if(sola){base=0;meta=n*Math.max(2,Math.ceil(16/n));luego(200,()=>Son.toca("bala"));luego(950,()=>Son.toca("rueda"))}else Son.toca("enfunda")},
- aprieta(){if(performance.now()-t0<(sola?3300:500))return false;amartilla();return true},lista:()=>performance.now()-t0>(sola?3300:500),
+ /* cuando: el momento en que se puso el dedo. Un toque que venía de antes, o con el tambor aún girando, no dispara */
+ aprieta(cuando){if(fin||cuando-t0<(sola?3300:1100))return false;amartilla();return true},
  /* llega lo que ha pasado: «clic» o «bala» */
  pasa(e){if(fin||!$("#arma"))return;if(!tp){t0=Math.min(t0,performance.now()-4e3);amartilla()}fin=e;luego(Math.max(0,760-(performance.now()-tp)),()=>cae(e))},
  paso(dt){const y=performance.now(),s=(y-t0)/1000;let u,b=0;if(tp)u=base+sua(0,.34,(y-tp)/1000);else if(sola){const k=calma?+(s>1):1-(1-pinza((s-.95)/2.3,0,1))**3;u=meta*k;den=sua(.12,.4,s)*(1-sua(1.15,1.5,s));b=u}else u=meta;

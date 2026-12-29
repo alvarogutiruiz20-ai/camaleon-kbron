@@ -31,7 +31,7 @@ if(parte==='2'){ // a mitad de partida
  await H.goto('about:blank');await H.goto(U);await ver(H,'Seguir la partida');await sh(H,'z6',.3);await tap(H,'borra');await ver(q[1],'Ana ha cancelado la partida');await ver(H,'Modo amigos');assert.equal(await H.locator('[data-a=sigue]').count(),0);console.log('cancelar la guardada')}
 if(parte==='3'){ // familia: se va el que tiene que hablar
  const H=await mk();await tap(H,'nueva:familia');await H.fill('#nombre','Ana');await tap(H,'crea');await H.waitForSelector('.qr');const ps=[H];for(const n of['Luis','Eva','Paco'])ps.push(await entra(H,n));await ver(H,'4 personas');await tap(H,'inf');
- for(const p of ps){await p.waitForFunction(()=>prueba.P().f==='iver');await p.locator('.secr').click();await tap(p,'visto')}await H.waitForFunction(()=>prueba.P().f==='ipista');
+ for(const p of ps){await p.waitForFunction(()=>prueba.P().f==='iver');await p.locator('.secr').click();await p.locator('.secr').click()}await H.waitForFunction(()=>prueba.P().f==='ipista');
  const ids=await Promise.all(ps.map(p=>p.evaluate(()=>JSON.parse(localStorage.kb_gente)[0].id)));let s=await H.evaluate(()=>{const P=prueba.P();return[P.ord[P.i],P.t]}),A=ps[ids.indexOf(s[0])];
  if(A===H){await tap(H,'dicho1');await H.waitForFunction(t=>prueba.P().t>t,s[1]);s=await H.evaluate(()=>{const P=prueba.P();return[P.ord[P.i],P.t]});A=ps[ids.indexOf(s[0])];await A.waitForTimeout(500)}
  await tap(A,'atras');await sh(A,'z7',0);await tap(A,'mevoy');await H.waitForFunction(t=>prueba.P().t>t,s[1]);await tap(H,'atras');await tap(H,'parar');await ver(H,'3 personas');await tap(H,'dicho');await ps.find(p=>p!==H&&p!==A).waitForSelector('#resp');

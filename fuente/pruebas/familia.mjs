@@ -2,7 +2,7 @@
 import {b,er,mk,sh,tap,foto,anda,D} from './util.mjs';import assert from 'assert';
 const H=await mk();await tap(H,'nueva:familia');await sh(H,'f00',.5);await H.waitForSelector('#nombre');await H.fill('#nombre','Álvaro');await foto(H,0);await tap(H,'crea');await H.waitForSelector('.qr');
 const A=await mk(H.url(),390,844),B=await mk(H.url(),360,640);await A.fill('#nombre','Mamá');await foto(A,1);await tap(A,'entra');await B.fill('#nombre','Papá');await foto(B,2);await tap(B,'entra');await B.fill('#otra','Abuela');await B.press('#otra','Enter');await H.waitForSelector('text=4 personas');await foto(B,3);await H.waitForFunction(()=>prueba.P().pl.every(p=>p.h));await A.fill('#mias','¿Qué haría la abuela con un tractor?');await A.press('#mias','Enter');await H.waitForSelector('text=Hay una escrita');
-await H.waitForTimeout(400);await H.screenshot({path:D+'/f01.jpg',type:'jpeg',fullPage:true});await tap(H,'ve:ajustes');await sh(H,'f02',0);await tap(H,'ve:sala');
+await H.waitForTimeout(400);await H.screenshot({path:D+'/f01.jpg',type:'jpeg',fullPage:true});await tap(H,'ve:ajustes');await sh(H,'f02',0);await tap(H,'atras');
 const ps=[H,A,B],F=()=>H.evaluate(()=>prueba.P().f),T=()=>H.evaluate(()=>prueba.P().t);const sho=new Set,una=async(p,n,s=.4)=>{if(!sho.has(n)){sho.add(n);await sh(p,n,s)}};
 const porTodos=async(hace)=>{const t=await T();for(let z=0;z<40&&await T()===t;z++)for(const p of ps){if(await T()!==t)break;if(await p.locator('[data-a^="soy:"]').count()){await una(p,'f03');await p.locator('[data-a^="soy:"]').click();await p.waitForTimeout(120)}await hace(p);await p.waitForTimeout(80)}};
 let n=0;for(let ronda=0;ronda<3;ronda++){await tap(H,'dicho');await H.waitForFunction(()=>prueba.P().f==='fpreg');await H.waitForTimeout(ronda===2?3000:500);
@@ -10,7 +10,7 @@ let n=0;for(let ronda=0;ronda<3;ronda++){await tap(H,'dicho');await H.waitForFun
  for(let i=0;i<4;i++){assert.equal(await F(),'fvota');await porTodos(async p=>{if(await p.locator('[data-a^="sos:"]').count()){await p.locator('[data-a^="sos:"]').nth((n++)%4).click();await una(p,'f06',0);await tap(p,'vota')}});assert.equal(await F(),'fdest');if(ronda!==1){await H.waitForTimeout(3300);await una(H,ronda?'f08':'f07')}await tap(H,'sigdicho');await H.waitForTimeout(250)}
  assert.equal(await F(),'fmarca');await una(A,'f09',0)}
 for(let k=0;k<3;k++){await tap(H,'inf');await H.waitForFunction(()=>prueba.P().f==='iver');await H.waitForTimeout(300);
- await porTodos(async p=>{if(await p.locator('[data-a=visto]').count()){await tap(p,'pal');await una(p,'f10',0);await tap(p,'visto')}});assert.equal(await F(),'ipista');
+ await porTodos(async p=>{if(await p.locator('.secr').count()&&!await p.locator('.esp').count()){await tap(p,'pal');await una(p,'f10',0);await tap(p,'pal')}});assert.equal(await F(),'ipista');
  for(let i=0;i<4;i++){await una(A,'f11',0);let ok=false;for(let z=0;z<20&&!ok;z++)for(const p of ps){if(await p.locator('[data-a^="soy:"]').count())await p.locator('[data-a^="soy:"]').click();if(await p.locator('[data-a=dicho1]').count()){await una(p,'f11b',0);await tap(p,'dicho1');await p.waitForTimeout(300);ok=true;break}await p.waitForTimeout(40)}}
  assert.equal(await F(),'ivota');const inf=await H.evaluate(()=>prueba.H().inf);
  await porTodos(async p=>{const s=p.locator(`[data-a="sos:${k<2?inf:'x'}"]`);if(await p.locator('[data-a^="sos:"]').count()){await (await s.count()?s:p.locator('[data-a^="sos:"]').first()).click();await una(p,'f12',0);await tap(p,'vota')}});

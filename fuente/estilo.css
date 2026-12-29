@@ -161,3 +161,4 @@ body:has(#net:not(:empty)) #app{padding-bottom:5.4rem}body:has(#net:not(:empty))
 @media(min-width:700px){#kb{-webkit-mask:linear-gradient(90deg,#0000,#000 22%,#000 78%,#0000);mask:linear-gradient(90deg,#0000,#000 22%,#000 78%,#0000)}}
 .gar{display:block;width:100%;fill:none;stroke:#3a2413;stroke-width:1.15;stroke-linecap:round;opacity:.72}
 .cla .corta{padding-top:4.6rem}.ant{font-size:1.7rem;color:var(--s)}
+.pista{font-size:2.2rem;padding:1rem 0 1.4rem;animation:pista 1s var(--d) backwards,late 1.8s calc(var(--d) + 1s) infinite}@keyframes pista{from{opacity:0}}@keyframes late{50%{opacity:.45}}#arma:focus{outline:none}#arma:focus-visible{outline:.2rem dashed #ffb347;outline-offset:1rem}
