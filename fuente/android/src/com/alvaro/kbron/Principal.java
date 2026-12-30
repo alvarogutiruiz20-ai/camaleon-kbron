@@ -177,6 +177,9 @@ public class Principal extends Activity {
 
     /** Lo que el juego puede pedirle a la app. */
     class Puente {
+        /** Los ajustes guardados. Van en la app y no solo en la web de dentro, para que sigan ahí aunque se cierre de golpe o cambie el puerto. */
+        @JavascriptInterface public void guarda(String t) { getSharedPreferences("ajustes", MODE_PRIVATE).edit().putString("o", t).commit(); }
+        @JavascriptInterface public String lee() { return getSharedPreferences("ajustes", MODE_PRIVATE).getString("o", ""); }
         @JavascriptInterface public String ip() { String d = direccion(); return d.isEmpty() ? "" : d + ":" + puerto; }
         @JavascriptInterface public void wifi(boolean si) { servidor.wifi(si); }
         @JavascriptInterface public void selfie() { runOnUiThread(new Runnable() { public void run() { Principal.this.selfie(); } }); }

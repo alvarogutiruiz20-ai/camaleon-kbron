@@ -4,7 +4,10 @@
 const CABEN=16;
 let P=null,H=null,net=null,sec="",host=false;
 const SERIE={disf:true,rul:true,miente:true,pct:80,poli:2,int:0,np:1,beber:false,escr:false,imita:true,vueltas:1,wifi:false};
-let O={...SERIE,...disco.lee("o",{})};
+/* O: los ajustes de ahora. Los guardados son los que quedan para las próximas partidas; la app guarda además su copia, que no se pierde al cerrarla de golpe */
+const guardados=()=>{let a={};try{a=JSON.parse(APP?.lee?.()||"{}")}catch{}return{...SERIE,...disco.lee("o",{}),...a}};
+const guardaO=o=>{disco.pon("o",o);try{APP?.guarda?.(JSON.stringify(o))}catch{}};
+let O=guardados();const sinGuardar=()=>{const g=guardados();return Object.keys(SERIE).some(k=>O[k]!==g[k])};
 const pj=id=>P?.pl.find(p=>p.id===id)||{n:"Alguien",id:"",c:0},vivos=()=>P.pl.filter(p=>p.on),fam=()=>P?.modo==="familia";
 const limpia=(s,n)=>String(s||"").replace(/\s+/g," ").trim().slice(0,n);
 let eK=0,eT=0;

@@ -97,7 +97,7 @@ input[type=text],textarea{width:100%;min-height:5rem;padding:.8rem 1.2rem;backgr
 .ops{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:1.2rem}.ops .mini{white-space:normal;min-height:6rem}
 /* ajustes */
 .sw{display:flex;align-items:center;gap:1.4rem;width:100%;text-align:left}.sw span{flex:1;font-family:Rye}.sw small{display:block;font:1.6rem/1.3 Elite;color:var(--s);margin-top:.3rem}.sw i{flex:none;width:5.6rem;height:3.2rem;border-radius:2rem;background:#3a2212;border:.2rem solid #a8783f;position:relative}.sw i::after{content:"";position:absolute;left:.3rem;top:.3rem;width:2.2rem;height:2.2rem;border-radius:50%;background:#a8783f;transition:transform .2s}.sw[aria-checked=true] i{background:#a3240f}.sw[aria-checked=true] i::after{transform:translateX(2.4rem);background:#ffe9bd}
-.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:.6rem;margin-top:.8rem}.seg button{min-height:4.4rem;border:.15rem solid #7a5630;border-radius:.5rem;font-size:1.7rem;padding:.2rem}.seg [aria-pressed=true]{background:#e9d5a8;color:var(--t)}.aj b{font-family:Rye}.caj p{color:var(--s);font-size:calc(1.65rem*var(--k))}.lin p{color:var(--i);font-size:calc(1.9rem*var(--k))}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:.6rem;margin-top:.8rem}.seg button{min-height:max(42px,4.4rem);border:.15rem solid #7a5630;border-radius:.5rem;font-size:1.7rem;padding:.2rem}.seg [aria-pressed=true]{background:#e9d5a8;color:var(--t)}.aj b{font-family:Rye}.caj p{color:var(--s);font-size:calc(1.65rem*var(--k))}.lin p{color:var(--i);font-size:calc(1.9rem*var(--k))}
 .cinta{display:block;width:calc(100% + 3.6rem);margin:0 -1.8rem 1rem;padding:1.1rem 6rem 1.1rem 1.8rem;background:#8c1f0e;color:#ffe9bd;text-align:left;font-size:1.7rem}
 /* encima de todo */
 #mudo{position:fixed;z-index:12;right:max(1rem,calc(50% - 18.5rem));top:max(1rem,env(safe-area-inset-top));width:max(44px,4.4rem);height:max(44px,4.4rem);padding:1rem;color:var(--o);filter:drop-shadow(0 .1rem .3rem #000)}#atras{position:fixed;z-index:12;left:max(.8rem,calc(50% - 18.9rem));top:max(1rem,env(safe-area-inset-top));width:max(44px,4.4rem);height:max(44px,4.4rem);padding:.9rem;color:var(--o);filter:drop-shadow(0 .1rem .3rem #000)}header{padding-left:3.2rem}#menu{position:fixed;inset:0;z-index:17;background:#0a0503e6;overflow:auto;display:grid;place-content:center;gap:1.4rem;padding:1.8rem;grid-template-columns:min(100%,35.4rem);animation:nace .2s}#menu .pp h3{font-size:2.5rem}
@@ -183,6 +183,7 @@ body:has(#net:not(:empty)) #app{padding-bottom:5.4rem}body:has(#net:not(:empty))
 .gar_ #martillo{animation:marti 2.6s infinite}@keyframes marti{0%,30%{transform:none}55%,78%{transform:rotate(27deg)}81%,100%{transform:none}}
 @media(max-height:600px){.expl p{font-size:1.72rem}}
 @media(max-height:560px){.cons{display:none}}
+.masg{display:grid;gap:.8rem}.masg details{background:#140a05d9;border:.15rem solid #7a5630;border-radius:.8rem;overflow:hidden}.masg summary{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:max(44px,4.8rem);padding:.8rem 1.4rem;font:1.85rem/1.2 Rye;color:var(--o);cursor:pointer;list-style:none}.masg summary::-webkit-details-marker{display:none}.masg summary::after{content:"";flex:none;width:.9rem;height:.9rem;border:solid var(--o);border-width:0 .25rem .25rem 0;transform:translateY(-.2rem) rotate(45deg);transition:transform .2s}.masg [open]>summary::after{transform:translateY(.2rem) rotate(225deg)}.masg details>div{padding:.2rem 1.4rem 1.6rem;animation:nace .3s}.masg p{font-size:1.8rem;line-height:1.35;text-wrap:pretty}.masg .gdis{margin:.8rem 0 1.4rem}.masg .gdis .gr{width:9rem}.masg .imita{margin-bottom:1.2rem}
 
 </style><style id="micara"></style></head><body>
 <div id="fondo"></div><div id="luz"><div id="motas"></div></div>
@@ -2993,7 +2994,10 @@ for(const k in PALABRAS)PALABRAS[k]=PALABRAS[k].split(",");
 const CABEN=16;
 let P=null,H=null,net=null,sec="",host=false;
 const SERIE={disf:true,rul:true,miente:true,pct:80,poli:2,int:0,np:1,beber:false,escr:false,imita:true,vueltas:1,wifi:false};
-let O={...SERIE,...disco.lee("o",{})};
+/* O: los ajustes de ahora. Los guardados son los que quedan para las próximas partidas; la app guarda además su copia, que no se pierde al cerrarla de golpe */
+const guardados=()=>{let a={};try{a=JSON.parse(APP?.lee?.()||"{}")}catch{}return{...SERIE,...disco.lee("o",{}),...a}};
+const guardaO=o=>{disco.pon("o",o);try{APP?.guarda?.(JSON.stringify(o))}catch{}};
+let O=guardados();const sinGuardar=()=>{const g=guardados();return Object.keys(SERIE).some(k=>O[k]!==g[k])};
 const pj=id=>P?.pl.find(p=>p.id===id)||{n:"Alguien",id:"",c:0},vivos=()=>P.pl.filter(p=>p.on),fam=()=>P?.modo==="familia";
 const limpia=(s,n)=>String(s||"").replace(/\s+/g," ").trim().slice(0,n);
 let eK=0,eT=0;
@@ -3157,12 +3161,13 @@ crear(){const f=modo==="familia";return["",cab(f?"Modo familia":"Modo amigos",""
  hoja(`<h3>¿Quién entra?</h3>${nombreIn()}${retrato()}`,"alta"),APP?`<div class="caj">${sw("wifi","Jugar sin internet","Este móvil conecta a los demás por wifi. Tenéis que estar todos en la misma, o en la zona wifi de este móvil.")}</div>`:"",
  pie(tabla("Abrir el saloon","crea"))]},
 entrar(){return["",cab(P?fam()?"Modo familia":"Modo amigos":"Camaleón Kbron",""),`<p>${P&&P.pl.length>=CABEN?`El saloon está lleno: caben ${CABEN} personas.`:P?`Dentro: ${lista(P.pl.map(p=>esc(p.n)))}.`:"Buscando la partida…"}</p>`,hoja(`<h3>¿Quién entra?</h3>${nombreIn()}${retrato()}`,"alta"),pie(tabla("Entrar","entra"))]},
-ajustes(){const f=fam();return["",cab("Ajustes","Se guardan solos"),f?`<div class="caj"><h3>¿Quién ha dicho eso?</h3>${sw("imita","Rondas «Imita a…»","Cada tres preguntas, la app te dice en secreto a quién tienes que imitar.")}</div>`
+ajustes(){const f=fam(),d=sinGuardar();return["",cab("Ajustes",d?"Sin guardar":"Guardados"),f?`<div class="caj"><h3>¿Quién ha dicho eso?</h3>${sw("imita","Rondas «Imita a…»","Cada tres preguntas, la app te dice en secreto a quién tienes que imitar.")}</div>`
  :`<div class="caj">${seg("np","Preguntas para cada persona",[1,2,3])}${seg("int","Intentos para adivinar",[0,1,2,3],x=>x||"Auto")}<p>Auto son 3, con cuatro personas 2 y con tres personas 1.</p></div>`,
  f?`<div class="caj"><h3>El infiltrado</h3>${seg("vueltas","Vueltas de pistas",[1,2,3])}</div>`
  :`<div class="caj">${sw("miente","Botón ¡MIENTE!","Si lo pulsa bastante gente, estalla el polígrafo: hay que decir la verdad y contestar una repregunta anónima.")}${O.miente?seg("pct","Hace falta que lo pulse",[50,60,80,100],x=>x+" %")+seg("poli","Polígrafos por ronda",[1,2,3,99],x=>x>9?"Sin tope":x):""}</div>`,
  f?"":`<div class="caj">${sw("disf","Disfraces","Firmas cada pregunta con la cara de quien quieras.")}${sw("rul","Ruleta para empezar","El revólver pasa de mano en mano con una sola bala. A quien le toque, empieza a responder.")}${sw("beber","Beber para pasar","Quien responde puede beber y saltarse la pregunta.")}${sw("escr","Contestar por escrito","En vez de decirlo en voz alta, quien responde lo escribe y sale en todos los móviles.")}</div>`,
- `<div class="caj"><div class="aj"><b>Sonido de este móvil</b><div class="seg">${["Nada","Efectos","Con música"].map((t,i)=>`<button data-a="son:${i}" aria-pressed="${Son.nivel===i}">${t}</button>`).join("")}</div></div><p>La música solo suena en el móvil que crea la partida. Cada uno puede cambiar el suyo con el altavoz de arriba.</p></div>`]},
+ `<div class="caj"><div class="aj"><b>Sonido de este móvil</b><div class="seg">${["Nada","Efectos","Con música"].map((t,i)=>`<button data-a="son:${i}" aria-pressed="${Son.nivel===i}">${t}</button>`).join("")}</div></div><p>La música solo suena en el móvil que crea la partida. Cada uno puede cambiar el suyo con el altavoz de arriba, y se queda como lo dejes.</p></div>`,
+ pie(tabla("Guardar cambios","guardaaj",d?"":"disabled"),`<p class="c">${d?"Si no los guardas, valen solo para esta partida.":"Así empezarán tus próximas partidas."}</p>`)]},
 reglas(){if(S.rg?.[0])return lamina();return["cover",`<div id="h-kb"></div>`,`<h2 class="ti">Cómo se juega</h2><p class="c">¿Qué modo te explico?</p>`,pie(tabla("Modo amigos","guia:amigos"),tabla("Modo familia","guia:familia"))]},
 sala(){if(echado)return["",cab("Te han echado del saloon",""),pie(tabla("Volver al principio","salir"))];
  if(P&&!host&&P.pl.length>=CABEN&&!P.pl.some(p=>gente.some(g=>g.id===p.id)))return["cover",`<div id="h-kb"></div>`,`<h2 class="ti">El saloon está lleno</h2><p class="c">Caben ${CABEN} personas. Si alguien se va, entras sin tocar nada.</p>`,pie(txt("Volver al principio","mevoy"))];
@@ -3262,32 +3267,43 @@ const gn=(i,g,c,x="")=>`<div class="hj ${x?"":"gcer"}" style="--p:${i};--g:${g}d
 const gaj=l=>`<div class="caj gaj">${l.map(([a,b])=>`<p><b>${a}</b>${b}</p>`).join("")}</div>`;
 const Q1="¿A quién le has mirado el móvil sin permiso?";
 const GUIA={amigos:[
-[()=>`<div class="fila c">${[0,1,2,3].map(i=>gf(i)).join("")}</div>`,"Cada uno con su móvil","Alguien crea la partida y los demás escanean el QR. Entras con tu nombre y tu cara."],
-[()=>hoja(`<h3>Para Paco</h3><p class="gesc">${Q1}</p>`,"escr"),"Pregunta lo que quieras","Cada ronda le escribes una pregunta a cada persona. Nadie sabrá que es tuya."],
-[()=>`<div class="gdis">${gf(0,"gr")}<i>→</i>${gf(2,"gr tor")}</div><p class="c">La escribe Lola, la firma Curro</p>`,"Fírmala con otra cara","Ponle la cara de quien quieras y escribe como hablaría esa persona. También vale la tuya, que es doble farol, o no firmar."],
-[()=>`<div id="arma" class="gar_"><img src="${ARTE.revolver}" alt=""><img id="martillo" src="${ARTE.martillo}" alt=""><img id="gatillo" src="${ARTE.gatillo}" alt=""></div>`,"El revólver elige quién empieza","Hay un hueco por persona y una sola bala. Va pasando de móvil en móvil y cada uno dispara tocando su pantalla. A quien le toque la bala, responde primero."],
-[()=>`<div class="pared c3">${gn(0,-3,0)}${gn(1,2.5,3,"¿Con quién te irías de viaje mañana mismo?")}${gn(3,-1.5,5)}</div>`,"Tus notas, en la pared","Son las preguntas que te han escrito. Nadie puede leer una nota hasta que la tocas. En cuanto se abre, la contestas en voz alta."],
-[()=>`${gq(Q1,2)}<div class="fila c">${gf(0,"si")}${gf(2)}${gf(3)}</div>`,"Acusa antes de contestar","Mientras no hayas contestado ninguna, puedes decir quién ha escrito la nota abierta. Si aciertas, te libras de ella y sigues o te plantas. Si fallas, contestas esa y todas las que queden."],
-[()=>`<div id="h-zona"></div>`,"¿No te lo crees? ¡MIENTE!","Mientras alguien contesta, los demás le pueden dar a la seta. Nadie sabe quién la pulsa. Si le da el 80 % o más, estalla el polígrafo.",()=>{Maq.apaga(false);Maq.limpia();[700,1500,2300,3100].forEach((ms,i)=>tras(ms,()=>Maq.votos(i+1)));tras(4300,()=>Maq.estalla())}],
-[()=>hoja(`<p class="ante">${Q1}</p><h3>Y ahora, un detalle</h3><div class="q">¿Y qué encontraste?</div>`,"preg rep"),"La verdad y un detalle","Si estalla, tienes que decir la verdad y contestar además una repregunta anónima. Pasa dos veces por ronda como mucho."],
-[()=>`<div class="gbebe">${gf(1,"gr")}<h2 class="ti">¡Bebe y pasa!</h2></div>`,"Ajuste: beber para pasar","Responder es obligatorio, pero en los ajustes se puede activar esto: quien no quiera contestar, bebe y se salta la pregunta."],
-[()=>gaj([["Preguntas","Una, dos o tres para cada persona."],["Intentos","Con tres personas hay uno para adivinar, con cuatro hay dos y con más, tres. Se puede cambiar."],["¡MIENTE!","Cuánta gente hace falta y cuántos polígrafos hay por ronda."]]),"Más ajustes","Los cambia quien crea la partida, en la sala y antes de empezar."],
-[()=>gaj([["Disfraces","Sin ellos, las preguntas van sin firmar."],["Ruleta","Sin ella, empieza alguien al azar."],["Por escrito","Se contesta en el móvil y lo leen todos, en vez de decirlo en voz alta."]]),"Y tres que se quitan o se ponen","El altavoz de arriba cambia el sonido de tu móvil: todo, solo efectos o nada."],
-[()=>`<div id="h-kb"></div>`,"Y otra ronda","Mientras uno contesta, los demás podéis ir escribiendo la ronda siguiente. Al cerrar la partida se borran las fotos y las preguntas."]],
+[()=>hoja(`<h3>Para Paco</h3><p class="gesc">${Q1}</p>`,"escr"),"Pregunta sin dar la cara","Cada ronda le escribes una pregunta a cada persona. Va anónima, y la firmas con la cara de quien quieras para despistar."],
+[()=>`<div id="arma" class="gar_"><img src="${ARTE.revolver}" alt=""><img id="martillo" src="${ARTE.martillo}" alt=""><img id="gatillo" src="${ARTE.gatillo}" alt=""></div>`,"El revólver elige quién empieza","Va de móvil en móvil con una sola bala. Toca la pantalla para disparar: a quien le toque, responde."],
+[()=>`<div class="pared c3">${gn(0,-3,0)}${gn(1,2.5,3,"¿Con quién te irías de viaje mañana mismo?")}${gn(3,-1.5,5)}</div>`,"Responde en voz alta","Tus preguntas salen clavadas en la pared. Toca una para leerla y contéstala."],
+[()=>`${gq(Q1,2)}<div class="fila c">${gf(0,"si")}${gf(2)}${gf(3)}</div>`,"¿Quién la ha escrito?","Puedes acusar antes de contestar. Si aciertas, te libras de esa pregunta. Si fallas, contestas esa y las que queden."],
+[()=>`<div id="h-zona"></div>`,"¿No te lo crees?<br>¡MIENTE!","Dale a la seta mientras otro contesta. Si le dais casi todos, tiene que decir la verdad y dar un detalle.",()=>{Maq.apaga(false);Maq.limpia();[700,1500,2300,3100].forEach((ms,i)=>tras(ms,()=>Maq.votos(i+1)));tras(4300,()=>Maq.estalla())}]],
 familia:[
-[()=>`<div class="fila c">${["Abuela","Papá","Lola","Curro"].map((n,i)=>`<span class="ft"><i class="cara" style="--h:${i*82}deg"></i>${nom(n)}</span>`).join("")}</div>`,"Para toda la familia","Dos juegos con puntos, sin beber y sin palabrotas. Quien no tenga móvil puede jugar en el de otra persona."],
-[()=>`${gq("¿Qué harías si te tocara la lotería?")}<div class="gres"><p>Comprarme un burro</p><p>No decírselo a nadie</p></div>`,"¿Quién ha dicho eso?","Sale una pregunta para todos. Cada uno escribe su respuesta y la firma con la cara que quiera."],
-[()=>`${gq("Comprarme un burro y llamarlo Paco",1)}<div class="fila c gan">${gf(0,"si","<em>+1</em>")}${gf(1)}${gf(3)}</div>`,"¿De quién es?","Las respuestas salen de una en una y se vota. Un punto si aciertas y otro por cada persona a la que engañas con la tuya."],
-[()=>`<div class="imita">${gf(3,"tor")}<p>Contesta como si fueras <b>Reme</b>.</p></div>`,"Imita a…","Cada tres preguntas te toca contestar como si fueras otra persona. Por cada uno que pique, dos puntos. Se puede quitar en los ajustes."],
-[()=>`<div class="gsec"><div class="secr ve"><small>Tu palabra es</small><b>Croqueta</b></div><div class="secr ve"><small>Eres</small><b>El camaleón</b></div></div>`,"El infiltrado","Todos tenéis la misma palabra menos el camaleón, que no sabe cuál es. Tocas la carta para verla y otra vez para esconderla."],
-[()=>`<div class="gpis">${[[0,"Bechamel"],[1,"Crujiente"],[2,"Eh… rica"]].map(([i,t])=>`<div>${gf(i)}<p>«${t}»</p></div>`).join("")}</div>`,"Una pista cada uno","Por turnos, una sola palabra en voz alta. Que se note que la sabes, pero sin regalársela al camaleón. En los ajustes podéis dar dos o tres vueltas."],
-[()=>`<div class="fila c gan">${gf(0,"","<em>+1</em>")}${gf(1,"","<em>+1</em>")}${gf(2,"si")}</div>`,"¿Quién es el camaleón?","Un punto si votas bien. Si se escapa, el camaleón se lleva tres. Y si lo pilláis, todavía puede ganar dos si acierta la palabra."],
-[()=>hoja(`<h3>Vuestras preguntas</h3><p class="gesc">¿Qué haría la abuela con un tractor?</p>`,"escr"),"Poned las vuestras","En la sala podéis escribir preguntas para «¿Quién ha dicho eso?» y saldrán mezcladas con las demás."]]};
+[()=>`${gq("¿Qué harías si te tocara la lotería?")}<div class="gres"><p>Comprarme un burro</p><p>No decírselo a nadie</p></div>`,"¿Quién ha dicho eso?","El primer juego. Sale una pregunta y cada uno escribe su respuesta, con la cara que quiera para despistar."],
+[()=>`${gq("Comprarme un burro y llamarlo Paco",1)}<div class="fila c gan">${gf(0,"si","<em>+1</em>")}${gf(1)}${gf(3)}</div>`,"¿De quién es?","Las respuestas salen de una en una y se vota quién la ha escrito. Ganas puntos si aciertas y si engañas."],
+[()=>`<div class="gsec"><div class="secr ve"><small>Tu palabra es</small><b>Croqueta</b></div><div class="secr ve"><small>Eres</small><b>El camaleón</b></div></div>`,"El infiltrado","El segundo juego. Todos tenéis la misma palabra menos el camaleón, que no sabe cuál es."],
+[()=>`<div class="gpis">${[[0,"Bechamel"],[1,"Crujiente"],[2,"Eh… rica"]].map(([i,t])=>`<div>${gf(i)}<p>«${t}»</p></div>`).join("")}</div>`,"Una pista y a votar","Cada uno dice una palabra que pegue con la suya. Luego votáis quién es el camaleón."]]};
+/* Lo demás, en desplegables al final: [título, explicación, dibujo si lo lleva] */
+const MAS={amigos:[
+["Entrar en la partida","Alguien la crea y los demás escanean el QR con su móvil. Entras con tu nombre y tu cara."],
+["Firmar con otra cara","Escribe como hablaría esa persona, que ahí está la gracia. También vale tu propia cara, que es doble farol, o no firmar.",()=>`<div class="gdis">${gf(0,"gr")}<i>→</i>${gf(2,"gr tor")}</div>`],
+["Acusar","Tienes tres intentos por ronda, dos si sois cuatro y uno si sois tres. Solo vale antes de contestar la primera nota. Si aciertas, se destapa quien la escribió y sigues o te plantas. Si fallas, no se dice quién ha sido."],
+["El botón ¡MIENTE!","Estalla si lo pulsa el 80 % o más, y nadie sabe quién le ha dado. El detalle lo pide alguien en una repregunta anónima. Pasa dos veces por ronda como mucho."],
+["El revólver","Tiene un hueco por persona. Si alguien tarda mucho, se dispara solo."],
+["La ronda siguiente","Mientras uno contesta, los demás podéis ir escribiendo ya las preguntas de la próxima ronda."],
+["Ajuste: beber para pasar","Viene apagado. Si lo activas, quien no quiera contestar bebe y se salta la pregunta."],
+["Ajuste: contestar por escrito","Viene apagado. Se contesta en el móvil y lo leen todos, en vez de decirlo en voz alta."],
+["Los demás ajustes","Puedes cambiar cuántas preguntas se hacen, los intentos para acusar y cuánta gente hace falta para el ¡MIENTE!. También puedes quitar los disfraces, el revólver o la seta."]],
+familia:[
+["Entrar en la partida","Alguien la crea y los demás escanean el QR. Quien no tenga móvil puede jugar en el de otra persona."],
+["Puntos de ¿Quién ha dicho eso?","Un punto si aciertas de quién es, y otro por cada persona a la que engañas con la tuya."],
+["Imita a…","Cada tres preguntas te toca contestar como si fueras otra persona. Por cada uno que pique, dos puntos. Se puede quitar en los ajustes.",()=>`<div class="imita">${gf(3,"tor")}<p>Contesta como si fueras <b>Reme</b>.</p></div>`],
+["Puntos de El infiltrado","Un punto si votas bien. Si el camaleón se escapa, se lleva tres. Si lo pilláis, todavía puede ganar dos acertando la palabra."],
+["Dar buenas pistas","Que se note que sabes la palabra, pero sin regalársela al camaleón. En los ajustes podéis dar dos o tres vueltas."],
+["Poner vuestras preguntas","En la sala podéis escribir preguntas para ¿Quién ha dicho eso? y saldrán mezcladas con las demás."]]};
+MAS.amigos.push(["Guardar los ajustes","Los cambia quien crea la partida, en la sala. Si pulsa «Guardar cambios», sus próximas partidas empiezan igual aunque cierre el juego."]);MAS.familia.push(MAS.amigos.at(-1));
 let gT_=[];const tras=(ms,f)=>gT_.push(setTimeout(()=>{if(v==="reglas")f()},ms));
 /* Al cambiar de lámina se para lo que estuviera haciendo la anterior */
-function mueveGuia(){if(gT_.length){gT_.forEach(clearTimeout);gT_=[];Maq.limpia()}if(v==="reglas"&&S.rg?.[0])GUIA[S.rg[0]][S.rg[1]][3]?.()}
-function lamina(){const[m,i]=S.rg,l=GUIA[m],[d,t,x]=l[i];return["guia",cab(m==="familia"?"Modo familia":"Modo amigos",""),`<div class="lam">${d()}</div>`,hoja(`<h3>${t}</h3><p>${x}</p>`,"expl"),
- `<div class="gpie"><div class="tiros" role="img" aria-label="${i+1} de ${l.length}">${l.map((_,k)=>`<i class="${k<=i?"on":""}"></i>`).join("")}</div><button class="toca" data-a="pasa">Toca para ${i<l.length-1?"seguir":"volver"}</button></div>`]}
+function mueveGuia(){if(gT_.length){gT_.forEach(clearTimeout);gT_=[];Maq.limpia()}if(v==="reglas"&&S.rg?.[0])GUIA[S.rg[0]][S.rg[1]]?.[3]?.()}
+function lamina(){const[m,i]=S.rg,l=GUIA[m];
+ if(i>=l.length)return["",cab(m==="familia"?"Modo familia":"Modo amigos",""),`<h2 class="ti">Con eso ya podéis jugar</h2><p class="c">Aquí está lo demás, por si os hace falta.</p>`,
+  `<div class="masg">${MAS[m].map(([t,x,d])=>`<details name="mas"><summary data-a="desp">${t}</summary><div>${d?d():""}<p>${x}</p></div></details>`).join("")}</div>`,pie(tabla(P?"Volver a la sala":"Entendido","finguia"))];
+ const[d,t,x]=l[i];return["guia",cab(m==="familia"?"Modo familia":"Modo amigos",""),`<div class="lam">${d()}</div>`,hoja(`<h3>${t}</h3><p>${x}</p>`,"expl"),
+ `<div class="gpie"><div class="tiros" role="img" aria-label="${i+1} de ${l.length}">${l.map((_,k)=>`<i class="${k<=i?"on":""}"></i>`).join("")}</div><button class="toca" data-a="pasa">Toca para seguir</button>${txt("Más reglas y ajustes","masguia")}</div>`]}
 
 /* ══ La gracia: astillas, balazos, papeles que vuelan, la mosca y la lengua, la rodadora, monedas y qué música toca ══ */
 const aire=$("#aire"),pon=(c,x,y,st="")=>{const e=document.createElement("i");e.className=c;e.style.cssText=`left:${x}px;top:${y}px;${st}`;aire.append(e);return e};
@@ -3422,11 +3438,12 @@ const nombre=()=>{gente[0].n=limpia(gente[0].n,14);if(!gente[0].n){$("#nombre").
 async function conecta(){net?.fin();net=await red(sec,host,host?recibe:oye,()=>host?emite():habla());history.replaceState(null,"","#"+sec);despierta();habla();pinta()}
 const A={
 ve(x){v=x;if(x==="reglas")S.rg=P?[P.modo,0]:null;if(x==="inicio")modo="amigos";pinta();scrollTo(0,0)},
-guia(m){S.rg=[m,0];Son.toca("papel");pinta()},pasa(){if(++S.rg[1]>=GUIA[S.rg[0]].length){v=P?"sala":"inicio";Son.toca("madera")}else Son.toca("papel");pinta()},
+guia(m){S.rg=[m,0];Son.toca("papel");pinta()},pasa(){S.rg[1]++;Son.toca("papel");pinta()},
 nueva(m){modo=m;if(!P){Kbron.sano=m==="familia";if(m==="familia")Son.toca("suelta")}v="crear";setTimeout(pinta,m==="familia"&&!calma?750:60)},
-op(k,x){O[k]=+x;disco.pon("o",O);if(host)ajustes();pinta()},ex(k){O[k]=!O[k];disco.pon("o",O);if(host)ajustes();pinta()},
+op(k,x){O[k]=+x;if(host){ajustes();guardaMesa()}pinta()},ex(k){O[k]=!O[k];if(k==="wifi")guardaO({...guardados(),wifi:O.wifi});if(host){ajustes();guardaMesa()}pinta()},
+guardaaj(){guardaO(O);v=P?"sala":"inicio";pinta();scrollTo(0,0);aviso("Guardados. Tus próximas partidas empezarán así.")},desp(){Son.toca("papel")},masguia(){S.rg=[S.rg[0],GUIA[S.rg[0]].length];Son.toca("papel");pinta()},finguia(){v=P?"sala":"inicio";pinta();scrollTo(0,0)},
 crea(){if(!nombre())return;sec=azar(8);host=true;mesaNueva(modo);ajustes();v="sala";rato.pon("en",sec);portazo();conecta()},
-sigue(){const g=disco.lee("mesa");if(!g)return pinta();sec=g.sec;P=g.P;H=g.H;host=true;for(const p of P.pl){H.vis[p.id]=Date.now();p.h=""}const s=rato.lee("gente");if(s)gente=s;else{const m=P.pl[0];if(m&&!gente.some(x=>P.pl.some(p=>p.id===x.id)))gente=[{id:m.id,n:m.n}]}yo=gente[0].id;miCara();v="sala";portazo();conecta()},
+sigue(){const g=disco.lee("mesa");if(!g)return pinta();sec=g.sec;P=g.P;H=g.H;host=true;O={...O,...P.x};for(const p of P.pl){H.vis[p.id]=Date.now();p.h=""}const s=rato.lee("gente");if(s)gente=s;else{const m=P.pl[0];if(m&&!gente.some(x=>P.pl.some(p=>p.id===x.id)))gente=[{id:m.id,n:m.n}]}yo=gente[0].id;miCara();v="sala";portazo();conecta()},
 entra(){if(!nombre())return;v="sala";rato.pon("en",sec);portazo();habla();pinta()},
 selfie(){APP.selfie()},cierrafoto(){$("#encuadre").hidden=true;enc=null},guardafoto(){guardaFoto()},ajuswifi(){APP.ajustes()},
 async comparte(){const t="Entra al Camaleón Kbron: ";if(APP)return APP.comparte(t+enlace());try{if(navigator.share)await navigator.share({title:"Camaleón Kbron",text:"Entra a la partida",url:enlace()});else{await navigator.clipboard.writeText(enlace());aviso("Enlace copiado.")}}catch{}},
@@ -3453,12 +3470,12 @@ responde(){const t=$("#resp").value.trim();if(!t){$("#resp").focus();return avis
 vota(){Son.toca("sello");const x=S.sos;S.sos="";quiero({v:x})},sigdicho(){sigueDicho();cambio()},visto(){S.pal=false;quiero({visto:1})},pal(){S.pal=!S.pal;Son.toca("papel");if(!S.pal&&P.f==="iver"&&!hecho().visto)return A.visto();pinta()},dicho1(){quiero({dicho:1})},sigpista(){sigPista();cambio()},adiv(w){quiero({g:w})},noadiv(){resInf(false);cambio()},marca(){escena("fmarca");cambio()}};
 const altavoz=()=>{const b=$("#mudo");b.classList.toggle("no",Son.mudo);b.classList.toggle("sm",Son.nivel===1);b.setAttribute("aria-label",["Sin sonido. Poner música y efectos","Solo efectos. Quitar el sonido","Con música. Dejar solo los efectos"][Son.nivel])};
 let dedo=0;document.addEventListener("pointerdown",()=>{dedo=performance.now();Son.abre()},true);document.addEventListener("touchend",()=>Son.abre(),true);
-document.addEventListener("click",e=>{Son.abre();if(!e.detail)dedo=performance.now();const b=e.target.closest("[data-a]")||tuArma()&&!e.target.closest("#menu,#encuadre")&&$("#arma")||v==="reglas"&&S.rg&&$(".toca");if(!b||b.disabled)return;const[f,...x]=b.dataset.a.split(":");if(b.classList.contains("tb")){Son.toca("madera");const[X,Y]=e.clientX||e.clientY?[e.clientX,e.clientY]:centro(b);astillas(X,Y)}else if(f==="ex")Son.toca("palanca",!O[x[0]]);else if(f==="op"||f==="son")Son.toca("tambor");else if(!["dis","disf","sos","pal","abre","atras","soy","tiro","pasa","guia"].includes(f))Son.toca("clic");A[f](...x)});
+document.addEventListener("click",e=>{Son.abre();if(!e.detail)dedo=performance.now();const b=e.target.closest("[data-a]")||tuArma()&&!e.target.closest("#menu,#encuadre")&&$("#arma")||v==="reglas"&&S.rg&&$(".toca");if(!b||b.disabled)return;const[f,...x]=b.dataset.a.split(":");if(b.classList.contains("tb")){Son.toca("madera");const[X,Y]=e.clientX||e.clientY?[e.clientX,e.clientY]:centro(b);astillas(X,Y)}else if(f==="ex")Son.toca("palanca",!O[x[0]]);else if(f==="op"||f==="son")Son.toca("tambor");else if(!["dis","disf","sos","pal","abre","atras","soy","tiro","pasa","guia","desp","masguia"].includes(f))Son.toca("clic");A[f](...x)});
 {const b=$("#boton");const dale=()=>{if(!vivo()||P.f!=="responde"||toca()||hecho().mi||P.otra||P.rp||P.poli>=P.x.poli||Maq.estado().roto)return;b.classList.add("p");quiero({mi:1})};
  b.addEventListener("pointerdown",()=>{b.classList.add("p");dale()});for(const e of["pointerup","pointerleave","pointercancel"])b.addEventListener(e,()=>b.classList.remove("p"));b.addEventListener("keydown",e=>{if((e.key===" "||e.key==="Enter")&&!e.repeat){e.preventDefault();dale()}})}
 /* Con el revólver en la mano, la pantalla entera es el gatillo */
 function tuArma(){return vivo()&&P.f==="ruleta"&&!P.ru.e&&P.ru.l[P.ru.i]===yo}
-document.addEventListener("keydown",e=>{if(v==="reglas"&&S.rg&&/^Arrow(Lef|Righ)t$/.test(e.key)){e.key==="ArrowRight"?A.pasa():atras();return}if((e.key==="Enter"||e.key===" ")&&!e.repeat&&e.target.id==="arma"){e.preventDefault();e.target.click()}});
+document.addEventListener("keydown",e=>{if(v==="reglas"&&S.rg&&/^Arrow(Lef|Righ)t$/.test(e.key)){e.key==="ArrowRight"?$(".toca")&&A.pasa():atras();return}if((e.key==="Enter"||e.key===" ")&&!e.repeat&&e.target.id==="arma"){e.preventDefault();e.target.click()}});
 $("#kb").addEventListener("click",()=>Kbron.calada());
 addEventListener("resize",mide);addEventListener("online",()=>net?.otra());Son.nivel=disco.lee("son",disco.lee("mudo",false)?0:2);altavoz();miCara();
 {const h=location.hash.slice(1);if(/^[0-9a-f]{16}$/.test(h)){if(disco.lee("mesa")?.sec===h)A.sigue();else{sec=h;const s=rato.lee("gente");if(s&&rato.lee("en")===h){gente=s;yo=gente[0].id;miCara()}v=rato.lee("en")===h&&gente[0].n?"sala":"entrar";conecta()}}}
