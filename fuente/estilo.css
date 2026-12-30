@@ -2,6 +2,8 @@
 :root{color-scheme:dark;--b:#0d0704;--i:#f6e3bf;--o:#f0cf8e;--s:#d9b98a;--r:#e2482d;--t:#2a170b;--k:1}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;min-width:0}[hidden]{display:none!important}
 html,body{min-height:100%;background:var(--b)}html{overflow-x:hidden;overflow-x:clip}
+/* También en body: si no, al sacudirse la pantalla la página se ensancha un momento y Android la aleja */
+body{overflow-x:clip}
 body{color:var(--i);font:calc(1.9rem*var(--k))/1.32 Elite,"Courier New",monospace;touch-action:manipulation}
 body.fam{--k:1.14}
 canvas,img,svg{display:block}b{font-weight:400}button,input,textarea{font:inherit;color:inherit;border:0;background:none;border-radius:0}button{cursor:pointer}:focus-visible{outline:.3rem solid #ffd27a;outline-offset:.2rem}
