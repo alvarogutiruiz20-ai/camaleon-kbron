@@ -111,9 +111,12 @@ const Maq=(()=>{const $i=i=>document.getElementById(i),px=$i("pol").getContext("
   if((tRasca-=dt)<0&&f){tRasca=.24-nivel*.036;Son.toca("rasca",nivel)}
   const kb=Math.min(1,nivel/5*1.1+golpe*.15);const vb=(roto?-roto:kb).toFixed(2);if(vb!==ultB){ultB=vb;$i("brasa").style.opacity=roto?Math.max(0,1-roto/2):Math.min(1,nivel*1.1);$i("brasa").style.filter=`brightness(${.42+.58*kb}) hue-rotate(${-22*(1-kb)}deg) saturate(${1+1.6*(1-kb)})`}
   if(roto){roto+=dt;if(R()<dt*26&&roto<4)echa(F2,150+R()*90,260+R()*60,(R()-.5)*20,-40-R()*40,16,90,2.4,.4)}
+  sacude*=Math.exp(-dt*3.4);$i("fondo").style.transform=sacude>.2&&!calma?`translate(${(R()-.5)*sacude}px,${(R()-.5)*sacude}px)`:"";if(roto>5.2)repon()
+  /* Sin humo ni chispas no hay nada que pintar encima */
+  const hay=F2.length||chis.length||roto;if(!hay&&!fxx.sucio)return;fxx.sucio=hay;
   dibujaHumo(fxx,F2,dt,T);fxx.globalCompositeOperation="lighter";for(let n=chis.length;n--;){const p=chis[n];p.v-=dt;if(p.v<0){chis.splice(n,1);continue}p.vy+=640*dt;const x=p.x,y=p.y;p.x+=p.vx*dt;p.y+=p.vy*dt;fxx.strokeStyle=`rgba(255,${120+p.v*130|0},50,${Math.min(1,p.v*2)})`;fxx.lineWidth=p.g;fxx.beginPath();fxx.moveTo(x-p.vx*.012,y-p.vy*.012);fxx.lineTo(p.x,p.y);fxx.stroke()}
   if(roto&&roto<.45){const a=1-roto/.45,g=fxx.createRadialGradient(195,320,5,195,320,420);g.addColorStop(0,`rgba(255,240,200,${a})`);g.addColorStop(.25,`rgba(255,150,40,${a*.8})`);g.addColorStop(1,"#0000");fxx.fillStyle=g;fxx.fillRect(0,0,390,844)}fxx.globalCompositeOperation="source-over";
-  sacude*=Math.exp(-dt*3.4);$i("fondo").style.transform=sacude>.2&&!calma?`translate(${(R()-.5)*sacude}px,${(R()-.5)*sacude}px)`:"";if(roto>5.2)repon()}}})();
+  }}})();
 
 /* ── La foto falsa se quema por los bordes y debajo sale la buena ── */
 const Quema=(()=>{const N=150,ru=new Float32Array(N*N);{const g=[4,9,20].map(n=>[n,[...Array((n+1)**2)].map(R)]);for(let j=0;j<N;j++)for(let i=0;i<N;i++){let s=0;g.forEach(([n,q],k)=>{const u=i/N*n,v=j/N*n,a=u|0,b=v|0,A=u-a,B=v-b,G=(x,y)=>q[y*(n+1)+x];s+=((G(a,b)*(1-A)+G(a+1,b)*A)*(1-B)+(G(a,b+1)*(1-A)+G(a+1,b+1)*A)*B)*[.55,.3,.15][k]});ru[j*N+i]=s*.8+.2*(i+N-j)/(2*N)}
@@ -128,6 +131,6 @@ const Quema=(()=>{const N=150,ru=new Float32Array(N*N);{const g=[4,9,20].map(n=>
 let antes=0,auto=true,lentos=0,fino=1;
 const afina=k=>{fino=k;for(const x of[Kbron,Risa,Maq,Ruleta])x.nitido(k)};
 /* Como mucho 60 veces por segundo, y 30 el camaleón cuando está tranquilo. Si el móvil no llega, se baja la nitidez antes que la fluidez */
-function reloj(n){const d=n-reloj.n,q=$("#kb").closest("#garaje")&&$("#risa").closest("#garaje")&&(fino>.8||$("#zona").closest("#garaje"))?14:27;if(d<q||!$("#menu").hidden||!$("#encuadre").hidden)return;reloj.n=n;if(d<400){lentos=pinza(lentos+(d>46?1:-.34),0,40);if(lentos>=30&&fino>.5){afina(fino-.25);lentos=0}}fotograma(n)}reloj.n=0;
+function reloj(n){const d=n-reloj.n,q=$("#kb").closest("#garaje")&&$("#risa").closest("#garaje")&&(fino>.8||$("#zona").closest("#garaje"))?14:27;if(d<q||!$("#menu").hidden||!$("#encuadre").hidden)return;reloj.n=n;if(d<400){lentos=pinza(lentos+(d>(q<20?31:46)?1:-.34),0,40);if(lentos>=30&&fino>.5){afina(fino-.25);lentos=0}}fotograma(n)}reloj.n=0;
 function fotograma(n){const T=n/1000,dt=pinza(T-antes,0,.05);antes=T;const ve=i=>$(i).isConnected&&!$(i).closest("#garaje");
  if(ve("#kb"))Kbron.paso(calma?dt*.4:dt,T);if(ve("#risa"))Risa.paso(calma?dt*.2:dt,T);if(ve("#zona"))Maq.paso(dt,T);if(ve("#rul"))Ruleta.paso(dt)}

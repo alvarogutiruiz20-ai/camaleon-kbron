@@ -20,7 +20,7 @@ def monta(web):
     rye, elite = dato('font/woff2', 'tipografias', 'rye-latin-400-normal.woff2'), dato('font/woff2', 'tipografias', 'special-elite-latin-400-normal.woff2')
     css = ':root{' + ''.join('--%s:url(%s);' % (n, foto(n)) for n in REP) + '}\n' + texto('estilo.css').replace('%%RYE%%', rye).replace('%%ELITE%%', elite)
     for n in REP: css = css.replace('url(%%' + n.upper() + '%%)', 'var(--' + n + ')')
-    for n in ['saloon', 'puertas', 'sinfoto', 'silueta']: css = css.replace('%%' + n.upper() + '%%', foto(n))
+    for n in ['saloon', 'saloonfam', 'puertas', 'sinfoto', 'silueta']: css = css.replace('%%' + n.upper() + '%%', foto(n))
     js = 'const ARTE={' + ','.join('%s:"%s"' % (n, foto(n)) for n in ['mesa', 'atlas', 'risa', 'pie', 'sinfoto', 'silueta', 'revolver', 'martillo', 'gatillo']) + '};\n'
     piezas = {n.upper(): foto(n) for n in ['poli', 'caja', 'brasa', 'tapa']}
     antes = [foto(n) for n in ['saloon', 'tabla']]

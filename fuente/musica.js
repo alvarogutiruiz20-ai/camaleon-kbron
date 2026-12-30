@@ -9,6 +9,9 @@ const Mus=(()=>{const R=Math.random,hz=m=>440*2**((m-69)/12),BL={C:0,D:2,E:4,F:5
   if(q==="piano"){const S=22050,N=S*1.5|0;o=ac.createBuffer(1,N,S);const d=o.getChannelData(0);for(const[x,a,c]of[[1,1,2.6],[2.003,.55,3.6],[3.01,.3,5],[4.03,.2,7],[5.05,.1,10],[6.1,.07,14]])for(const y of[.9982,1.0018]){const w=2*Math.PI*f*x*y/S;if(w>2.9)continue;const r=Math.exp(-c/S),k=2*Math.cos(w)*r,j=r*r;let y1=a*.22*r*Math.sin(w),y2=0;for(let i=1;i<N;i++){d[i]+=y1;const z=k*y1-j*y2;y2=y1;y1=z}}for(let i=0;i<300;i++)d[i]=d[i]*Math.min(1,i/30)+(R()-.5)*.12*(1-i/300);for(let i=1;i<=900;i++)d[N-i]*=i/900;return mu[k]={o,r:1}}
   const S=44100,n=Math.round(S/f),N=S*(q==="banjo"?.7:q==="bajo"?1.3:2.4)|0;o=ac.createBuffer(1,N,S);const d=o.getChannelData(0),su=q==="banjo"?1:q==="bajo"?9:4;for(let i=0;i<n;i++)d[i]=R()*2-1;for(let z=0;z<su;z++)for(let i=0;i<n;i++)d[i]=(d[i]+d[(i+1)%n])/2;let mx=0,me=0;for(let i=0;i<n;i++)me+=d[i]/n;for(let i=0;i<n;i++)mx=Math.max(mx,Math.abs(d[i]-=me));for(let i=0;i<n;i++)d[i]*=.8/mx;
   const p=(q==="banjo"?.986:q==="bajo"?.99:.9985)/2;d[n]=d[n-1]*p*2;for(let i=n+1;i<N;i++)d[i]=(d[i-n]+d[i-n-1])*p;for(let i=1;i<=1500;i++)d[N-i]*=i/1500;return mu[k]={o,r:(n+.5)*f/S*1.0033}}
+ /* Las notas se van fabricando de una en una en los ratos libres, para que al cambiar de música no haya parón */
+ let hechas=false;function adelanta(){if(hechas)return;hechas=true;const l=[];for(let b=39;b<=90;b+=3)l.push(["piano",b]);for(let b=39;b<=84;b+=3)l.push(["guit",b]);for(let b=27;b<=57;b+=3)l.push(["bajo",b]);if(modo==="familia")for(let b=66;b<=90;b+=3)l.unshift(["banjo",b]);
+  const sig=()=>{const x=l.shift();if(!x)return;muestra(...x);setTimeout(sig,70)};setTimeout(sig,900)}
  const pulsa=(q,m,t,v,d=9,br=0)=>{const b=Math.round(m/3)*3,{o,r}=muestra(q,b),s=ac.createBufferSource(),e=ac.createGain();s.buffer=o;s.playbackRate.value=r*2**((m-b)/12);e.gain.setValueAtTime(v,t);e.gain.setTargetAtTime(0,t+d,.06);let n=s;if(br){const w=ac.createBiquadFilter();w.type="lowpass";w.frequency.value=br;s.connect(w);n=w}n.connect(e).connect(g);s.start(t);s.stop(t+d+.4)};
  const osc=(tp,f,t,d,v,o={})=>{const s=ac.createOscillator(),e=ac.createGain(),a=o.a||.01;s.type=tp;s.frequency.setValueAtTime(o.de||f,t);if(o.de)s.frequency.exponentialRampToValueAtTime(f,t+(o.en||.06));e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(v,t+a);e.gain.setValueAtTime(v,t+Math.max(a,d*.7));e.gain.linearRampToValueAtTime(0,t+d);
   if(o.vib&&d>.4){const l=ac.createOscillator(),h=ac.createGain();l.frequency.value=5.3;h.gain.setValueAtTime(0,t);h.gain.linearRampToValueAtTime(f*o.vib,t+.5);l.connect(h).connect(s.frequency);l.start(t);l.stop(t+d+.02)}
@@ -45,7 +48,7 @@ const Mus=(()=>{const R=Math.random,hz=m=>440*2**((m-69)/12),BL={C:0,D:2,E:4,F:5
  return{get suena(){return Z?.n||""},PZ,
  /* n: qué pieza («» para callar); vel: prisa; vol: volumen; fin: segundos de fundido */
  pon(n,vel=1,vol=1,fun=.9){ac=Son.x;if(!ac||ac.state!=="running"||Son.mudo)n="";
-  if(!n){if(Z&&ac)suelta(Z,fun);Z=null;return}const p=PZ[n],y=ac.currentTime;
+  if(!n){if(Z&&ac)suelta(Z,fun);Z=null;return}adelanta();const p=PZ[n],y=ac.currentTime;
   if(Z?.n!==n){suelta(Z,fun);const e=ac.createGain();e.gain.setValueAtTime(0,y);e.gain.setTargetAtTime(p.v*vol,y+.05,.5);e.connect(Son.sal());const h=ac.createGain();h.gain.value=.5;e.connect(h).connect(Son.eco());Z={n,g:e,t:y+.35,s:0,i:0,q:0,w:0,vol}}
   if(Z.vol!==vol){Z.vol=vol;Z.g.gain.setTargetAtTime(p.v*vol,y,.4)}if(Z.t<y-.3)Z.t=y+.08;g=Z.g;
   while(Z.t<y+(this.lejos||.55)){const t=Math.max(y,Z.t)+(Z.s%2?p.sw||0:0);if(Z.s===Z.q){const[m,d]=p.m[Z.i];if(m)p.n(m,t,d/vel,Z.w);Z.q+=d;if(++Z.i===p.m.length){Z.i=0;Z.w++}}p.b(Z.s,t,Z.w);Z.s++;Z.t+=p.u/vel}}}})();

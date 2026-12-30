@@ -88,7 +88,7 @@ guia(m){S.rg=[m,0];Son.toca("papel");pinta()},pasa(){S.rg[1]++;Son.toca("papel")
 nueva(m){modo=m;if(!P){Kbron.sano=m==="familia";if(m==="familia")Son.toca("suelta")}v="crear";setTimeout(pinta,m==="familia"&&!calma?750:60)},
 op(k,x){O[k]=+x;if(host){ajustes();guardaMesa()}pinta()},ex(k){O[k]=!O[k];if(k==="wifi")guardaO({...guardados(),wifi:O.wifi});if(host){ajustes();guardaMesa()}pinta()},
 guardaaj(){guardaO(O);v=P?"sala":"inicio";pinta();scrollTo(0,0);aviso("Guardados. Tus próximas partidas empezarán así.")},desp(){Son.toca("papel")},masguia(){S.rg=[S.rg[0],GUIA[S.rg[0]].length];Son.toca("papel");pinta()},finguia(){v=P?"sala":"inicio";pinta();scrollTo(0,0)},
-crea(){if(!nombre())return;sec=azar(8);host=true;mesaNueva(modo);ajustes();v="sala";rato.pon("en",sec);portazo();conecta()},
+crea(){if(!nombre())return;sec=azar(8);host=true;mesaNueva(modo);ajustes();v="sala";rato.pon("en",sec);portazo();history.replaceState(null,"","#"+sec);setTimeout(conecta,90)},
 sigue(){const g=disco.lee("mesa");if(!g)return pinta();sec=g.sec;P=g.P;H=g.H;host=true;O={...O,...P.x};for(const p of P.pl){H.vis[p.id]=Date.now();p.h=""}const s=rato.lee("gente");if(s)gente=s;else{const m=P.pl[0];if(m&&!gente.some(x=>P.pl.some(p=>p.id===x.id)))gente=[{id:m.id,n:m.n}]}yo=gente[0].id;miCara();v="sala";portazo();conecta()},
 entra(){if(!nombre())return;v="sala";rato.pon("en",sec);portazo();habla();pinta()},
 selfie(){APP.selfie()},cierrafoto(){$("#encuadre").hidden=true;enc=null},guardafoto(){guardaFoto()},ajuswifi(){APP.ajustes()},
@@ -148,5 +148,5 @@ addEventListener("hashchange",()=>{if(location.hash.slice(1)!==sec)location.relo
 if((navigator.deviceMemory||8)<=3||(navigator.hardwareConcurrency||8)<=4)afina(.75);
 /* En la web las imágenes van aparte: la portada sale enseguida y las demás se van trayendo mientras tanto */
 function traeFotos(){for(const i of document.querySelectorAll("img[data-src]")){i.src=i.dataset.src;i.removeAttribute("data-src")}}
-if(LUEGO.length)addEventListener("load",()=>{let n=0;const k=setInterval(()=>{if(!$("#gl.ya")&&++n<30)return;clearInterval(k);traeFotos();window.kbImg=LUEGO.map(s=>{const i=new Image();i.src=s;return i})},200)});
+if(LUEGO.length)addEventListener("load",()=>{let n=0;const k=setInterval(()=>{if(!$("#gl.ya")&&++n<30)return;clearInterval(k);traeFotos();window.kbImg=LUEGO.map(s=>{const i=new Image();i.src=s;return i});(async()=>{for(const i of kbImg)await i.decode().catch(()=>{})})()},200)});
 if(LOCAL)window.prueba={Mus,Mosca,rodadora,lluvia,astillas,P:()=>P,H:()=>H,para:()=>auto=false,fotograma,Kbron,Maq,Son,abreFoto,ve:x=>{v=x;pinta()}};
