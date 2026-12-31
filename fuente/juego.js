@@ -43,13 +43,13 @@ function efectos(){const a=ya;Kbron.sano=P?fam():modo==="familia"&&v!=="inicio";
  if(P.f==="pillada"){adelanto=false;setTimeout(()=>Son.toca("cerilla"),700);setTimeout(()=>Son.toca("pillada"),2100);if(P.re.id===yo)vibra([300,100,300])}
  if(P.f==="fallo"){adelanto=false;Son.toca("fallo")}
  if(P.f==="escribe"){adelanto=false;cartel(`<div class="balas"><h2 class="ti">Ronda ${P.r}</h2><i></i><i></i></div><p class="c">Escribid lo que no diríais a la cara.</p>`,1700);Son.toca("balazos");vibra([0,120,60,180,60])}if(P.f==="finronda"){Son.toca("espuelas");setTimeout(rodadora,1500)}if(P.f==="fin"){if(P.can)Son.toca("candil");else if(fam()&&P.pl.some(p=>p.pts)){Son.toca("gana");lluvia()}else Son.toca("puertas");olvidaTodo()}
- if(P.f==="fpreg"){Son.toca("campanilla");if(P.im)cartel(`<h2 class="ti">Imita a…</h2><p class="c">Contesta como si fueras otra persona.</p>`,2800)}if(P.f==="fvota")Son.toca("papel");if(P.f==="iver")Son.toca("silbido");if(P.f==="ipista")Son.toca("espuelas");if(P.f==="ivota")Son.toca("redoble");if(P.f==="iadiv")Son.toca("duelo");
+ if(P.f==="fpreg"){Son.toca("campanilla")}if(P.f==="fvota")Son.toca("papel");if(P.f==="iver")Son.toca("silbido");if(P.f==="ipista")Son.toca("espuelas");if(P.f==="ivota")Son.toca("redoble");if(P.f==="iadiv")Son.toca("duelo");
  if(P.f==="fdest"){setTimeout(()=>Son.toca("cerilla"),700);setTimeout(()=>Son.toca("acierto"),2100)}if(P.f==="ires")Son.toca(P.re.caz&&!P.re.ok?"pillada":"carcajada");if(P.f==="fmarca")Son.toca("moneda");if(P.f==="sala"){antes_={};Son.toca("puertas")}}
 const verRuleta=()=>{const{l,i,e}=P.ru;if(l[i]!==yo)return;Ruleta.va(P.t,l.length,i);if(e)Ruleta.pasa(e)};
 const quedaVer=()=>P.poli<P.x.poli||P.otra&&Date.now()-desde<6500;
 function estalla(){const e=$("#estalla");e.hidden=false;e.append($("#zona"));$("#zona").classList.remove("ancha");$("#zona").classList.add("sola");$("#zona").style.setProperty("--z",Math.min(RM/10,innerHeight/860));Maq.apaga(false);Maq.limpia();Maq.estalla();
  setTimeout(()=>{e.hidden=true;$("#zona").classList.remove("sola");$("#garaje").append($("#zona"));Maq.limpia();coloca()},6300)}
-function olvidaTodo(){for(const g of gente){const m=mio(g.id);m.qs={};m.mias=[];m.a={};guardaMio(g.id)}if(host){H={...H,q:{},l:[],re:{},fl:[],v:{},mias:[],sug:{},rps:{}};guardaMesa()}S.r=0}
+function olvidaTodo(){for(const g of gente){const m=mio(g.id);m.qs={};m.mias=[];m.a={};guardaMio(g.id)}if(host){H={...H,q:{},l:[],re:{},fl:[],v:{},rps:{}};guardaMesa()}S.r=0}
 setInterval(()=>{const s=(Date.now()-desde)/1000|0;if(vivo()&&toca()&&P.f==="responde"&&s&&s%25===0)Son.toca("grillos");if(vivo()&&(P.f==="responde"&&!P.res&&s&&s%25===2||P.f==="sala"&&P.pl.length===1&&s%40===20))rodadora();
  const p=!host&&P&&!echado&&v==="sala"&&Date.now()-visto>10000,t=!sec||v!=="sala"||P?.f==="fin"||!P&&!sinRed()?"":sinRed()?host?"Te has quedado sin internet. La partida espera a que vuelva.":"Te has quedado sin internet. Buscando señal…":p?`No llega el móvil de ${quien()}. Que mire si tiene internet y el juego abierto.`:"";if($("#net").textContent!==t)$("#net").textContent=t;
  if(APP&&host&&P?.wifi&&P.f==="sala"&&v==="sala"&&ipV!==APP.ip())pinta()},1000);
@@ -74,7 +74,7 @@ let tE=0,tE2=0;document.addEventListener("input",e=>{const t=e.target;if(t.match
 let elige=null; /* se guarda la entrada para que no se pierda si la pantalla se repinta con la galería abierta */
 document.addEventListener("click",e=>{const t=e.target;if(t.matches?.("[data-foto]"))(elige=t).onchange=()=>{if(!t.files[0])return;paraQuien=t.dataset.foto;abreFoto(URL.createObjectURL(t.files[0]));t.value=""}},true);
 document.addEventListener("submit",e=>{e.preventDefault();const f=e.target.dataset.f,i=e.target.querySelector("input"),t=i.value.trim();if(!t)return i.focus();i.value="";
- if(f==="rep"){S.rep=null;quiero({rp:t,esc:0});Son.toca("papel")}if(f==="mias"){const m=mio();if(m.mias.length>=8)return aviso("Con ocho por persona ya vais bien.");m.mias=[...m.mias,limpia(t,140)];guardaMio();habla();aviso("Apuntada.")}
+ if(f==="rep"){S.rep=null;quiero({rp:t,esc:0});Son.toca("papel")}if(f==="mias"){if(P&&!host){const m=mio();if(m.mias.length>=15)return aviso("Con quince por persona ya vais bien.");m.mias=[...m.mias,limpia(t,140)];guardaMio();habla();aviso("Apuntada. Se queda guardada para otras partidas.")}else{const lleno=pre.length>=TOPE;if(apuntaPre(t)){S.quit=null;Son.toca("papel");if(host)emite();pinta();aviso("Guardada.")}else aviso(lleno?`Caben ${TOPE}. Quita alguna para meter más.`:"Esa ya la tenías.")}}
  if(f==="otra"){if(gente.length>=4)return aviso("En un móvil caben cuatro.");if(P.pl.length>=CABEN)return aviso(`El saloon está lleno: caben ${CABEN} personas.`);gente.push({id:azar(6),n:limpia(t,14)});guardaGente();habla();pinta()}});
 /* «Listo» en el teclado lo cierra, y al bajar la cabecera se queda arriba */
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing&&/^(nombre|preg|resp)$/.test(e.target.id)){e.preventDefault();e.target.blur()}});
@@ -83,11 +83,11 @@ const guardaGente=()=>{disco.pon("gente",gente.slice(0,1));rato.pon("gente",gent
 const nombre=()=>{gente[0].n=limpia(gente[0].n,14);if(!gente[0].n){$("#nombre").focus();aviso("Pon tu nombre para entrar.");return false}guardaGente();return true};
 async function conecta(){net?.fin();net=await red(sec,host,host?recibe:oye,()=>host?emite():habla());history.replaceState(null,"","#"+sec);despierta();habla();pinta()}
 const A={
-ve(x){v=x;if(x==="reglas")S.rg=P?[P.modo,0]:null;if(x==="inicio")modo="amigos";pinta();scrollTo(0,0)},
+ve(x){if(x==="propias"){S.de=v;S.quit=null}v=x;if(x==="reglas")S.rg=P?[P.modo,0]:null;if(x==="inicio")modo="amigos";pinta();scrollTo(0,0)},
 guia(m){S.rg=[m,0];Son.toca("papel");pinta()},pasa(){S.rg[1]++;Son.toca("papel");pinta()},
 nueva(m){modo=m;if(!P){Kbron.sano=m==="familia";if(m==="familia")Son.toca("suelta")}v="crear";setTimeout(pinta,m==="familia"&&!calma?750:60)},
 op(k,x){O[k]=+x;if(host){ajustes();guardaMesa()}pinta()},ex(k){O[k]=!O[k];if(k==="wifi")guardaO({...guardados(),wifi:O.wifi});if(host){ajustes();guardaMesa()}pinta()},
-guardaaj(){guardaO(O);v=P?"sala":"inicio";pinta();scrollTo(0,0);aviso("Guardados. Tus próximas partidas empezarán así.")},desp(){Son.toca("papel")},masguia(){S.rg=[S.rg[0],GUIA[S.rg[0]].length];Son.toca("papel");pinta()},finguia(){v=P?"sala":"inicio";pinta();scrollTo(0,0)},
+guardaaj(){guardaO(O);v=P?"sala":"inicio";pinta();scrollTo(0,0);aviso("Guardados. Tus próximas partidas empezarán así.")},desp(){Son.toca("papel")},quitapre(i){S.quit=[+i,pre[i]];pre.splice(+i,1);guardaPre();Son.toca("papel");if(host)emite();pinta()},repon(){if(!S.quit)return;pre.splice(...[S.quit[0],0,S.quit[1]]);S.quit=null;guardaPre();if(host)emite();pinta()},masguia(){S.rg=[S.rg[0],GUIA[S.rg[0]].length];Son.toca("papel");pinta()},finguia(){v=P?"sala":"inicio";pinta();scrollTo(0,0)},
 crea(){if(!nombre())return;sec=azar(8);host=true;mesaNueva(modo);ajustes();v="sala";rato.pon("en",sec);portazo();history.replaceState(null,"","#"+sec);setTimeout(conecta,90)},
 sigue(){const g=disco.lee("mesa");if(!g)return pinta();sec=g.sec;P=g.P;H=g.H;host=true;O={...O,...P.x};for(const p of P.pl){H.vis[p.id]=Date.now();p.h=""}const s=rato.lee("gente");if(s)gente=s;else{const m=P.pl[0];if(m&&!gente.some(x=>P.pl.some(p=>p.id===x.id)))gente=[{id:m.id,n:m.n}]}yo=gente[0].id;miCara();v="sala";portazo();conecta()},
 entra(){if(!nombre())return;v="sala";rato.pon("en",sec);portazo();habla();pinta()},
@@ -103,7 +103,7 @@ adel(){adelanto=!adelanto;S.w=null;S.r=0;pinta()},sinesperar(){if(P.f==="escribe
 salta(){turno();cambio()},abre(i){S.sos="";S.sy=scrollY;quiero({canta:[+i]})},escrita(){const t=$("#resp").value.trim();if(!t){$("#resp").focus();return aviso("Escribe algo, lo que sea.")}Son.toca("sello");S.resp=null;quiero({res:t})},
 tiro(){if(S.tiro===P.t)return;if(!Ruleta.aprieta(dedo))return;S.tiro=P.t;const t=P.t;setTimeout(()=>{if(P?.t===t)quiero({tiro:1})},520)},pasarul(){pasaArma();cambio()},
 sos(id){S.sos=id;Son.toca("clic");Son.toca("tambor");pinta()},acusa(){Son.toca("amartilla");quiero({acusa:[P.q,S.sos]})},planto(){Son.toca("enfunda");quiero({canta:1})},sigo(){Son.toca("amartilla");quiero({sigo:1})},sig(){if(Date.now()-desde>600)quiero({sig:1})},bebe(){quiero({bebe:1})},
-cierra(){escena("fin",{a:"",ql:[],pv:{}});cambio()},revancha(){P.pl.forEach(p=>p.pts=0);P.pl=P.pl.filter(p=>p.on);P.r=0;P.nm=0;escena("sala",{});cambio()},
+cierra(){escena("fin",{a:"",ql:[],pv:{}});cambio()},revancha(){P.pl.forEach(p=>p.pts=0);P.pl=P.pl.filter(p=>p.on);P.r=0;P.nm=propias().length;escena("sala",{});cambio()},
 /* volver atrás */
 atras(){atras()},cierramenu(){$("#menu").hidden=true},parar(){$("#menu").hidden=true;aLaSala()},
 async cancela(){$("#menu").hidden=true;escena("fin",{a:"",ql:[],pv:{},re:null,rp:"",res:"",can:true});cambio();for(let i=0,n=0;i<12&&n<4;i++){await pausa(350);if(net?.on()){emite();n++}}A.salir()},
@@ -112,7 +112,7 @@ async mevoy(){$("#menu").hidden=true;const s=sec,k=kU=Math.max(Date.now(),kU+1);
 salir(){net?.fin();net=null;if(host)disco.pon("mesa",null);for(const g of gente)rato.pon("mio_"+g.id,null);rato.pon("en",null);rato.pon("gente",null);sec="";location.replace(location.pathname)},
 /* familia */
 dicho(){pregunta();cambio()},inf(){infiltrado();cambio()},disf(id=""){S.dis.f=id;Son.toca("camufla");pinta()},
-responde(){const t=$("#resp").value.trim();if(!t){$("#resp").focus();return aviso("Escribe algo, lo que sea.")}Son.toca("sello");const d=S.dis.f||"";S.dis.f="";S.resp=null;vuela(t);quiero({r:[t,d]})},
+responde(){const t=$("#resp").value.trim();if(!t){$("#resp").focus();return aviso("Escribe algo, lo que sea.")}Son.toca("sello");const d=S.dis.f||"";S.dis.f="";S.resp=null;S.pal=false;vuela(t);quiero({r:[t,d]})},
 vota(){Son.toca("sello");const x=S.sos;S.sos="";quiero({v:x})},sigdicho(){sigueDicho();cambio()},visto(){S.pal=false;quiero({visto:1})},pal(){S.pal=!S.pal;Son.toca("papel");if(!S.pal&&P.f==="iver"&&!hecho().visto)return A.visto();pinta()},dicho1(){quiero({dicho:1})},sigpista(){sigPista();cambio()},adiv(w){quiero({g:w})},noadiv(){resInf(false);cambio()},marca(){escena("fmarca");cambio()}};
 const altavoz=()=>{const b=$("#mudo");b.classList.toggle("no",Son.mudo);b.classList.toggle("sm",Son.nivel===1);b.setAttribute("aria-label",["Sin sonido. Poner música y efectos","Solo efectos. Quitar el sonido","Con música. Dejar solo los efectos"][Son.nivel])};
 let dedo=0;document.addEventListener("pointerdown",()=>{dedo=performance.now();Son.abre()},true);document.addEventListener("touchend",()=>Son.abre(),true);
@@ -131,6 +131,7 @@ const pausa=ms=>new Promise(r=>setTimeout(r,ms)),saleSolo=()=>vivo()&&P.f!=="fin
 function atras(){if(!$("#menu").hidden){$("#menu").hidden=true;return true}if(!$("#encuadre").hidden){A.cierrafoto();return true}
  if(v==="inicio")return false;Son.toca("madera");
  if(v==="reglas"&&S.rg){if(S.rg[1]>0)S.rg=[S.rg[0],S.rg[1]-1];else if(P)v="sala";else S.rg=null;pinta();return true}
+ if(v==="propias"){v=S.de==="ajustes"&&P?"ajustes":P?"sala":"crear";pinta();scrollTo(0,0);return true}
  if(v==="reglas"||v==="ajustes"){v=P?"sala":"inicio";pinta();return true}if(v==="crear"){A.ve("inicio");return true}
  if(v==="sala"&&!P&&!host){A.mevoy();return true}
  if(v==="entrar"||!saleSolo()){if(!P?.can||!host)A.salir();return true}

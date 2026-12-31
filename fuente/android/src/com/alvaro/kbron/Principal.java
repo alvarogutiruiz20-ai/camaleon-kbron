@@ -180,6 +180,9 @@ public class Principal extends Activity {
         /** Los ajustes guardados. Van en la app y no solo en la web de dentro, para que sigan ahí aunque se cierre de golpe o cambie el puerto. */
         @JavascriptInterface public void guarda(String t) { getSharedPreferences("ajustes", MODE_PRIVATE).edit().putString("o", t).commit(); }
         @JavascriptInterface public String lee() { return getSharedPreferences("ajustes", MODE_PRIVATE).getString("o", ""); }
+        /** Lo mismo para las demás listas, como las preguntas vuestras. */
+        @JavascriptInterface public void guardaEn(String k, String t) { getSharedPreferences("listas", MODE_PRIVATE).edit().putString(k, t).commit(); }
+        @JavascriptInterface public String leeDe(String k) { return getSharedPreferences("listas", MODE_PRIVATE).getString(k, ""); }
         @JavascriptInterface public String ip() { String d = direccion(); return d.isEmpty() ? "" : d + ":" + puerto; }
         @JavascriptInterface public void wifi(boolean si) { servidor.wifi(si); }
         @JavascriptInterface public void selfie() { runOnUiThread(new Runnable() { public void run() { Principal.this.selfie(); } }); }

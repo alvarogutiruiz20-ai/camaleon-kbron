@@ -14,7 +14,9 @@ Para ver quién empieza, un revólver con un hueco por jugador y una sola bala v
 
 El botón ¡MIENTE! desbloquea la repregunta: si lo pulsa el 80 % o más, hay que decir la verdad y contestar además una repregunta anónima. Pasa dos veces por ronda como mucho, y se cambia en los ajustes.
 
-Las preguntas y las fotos van cifradas y no se guarda nada al cerrar la partida. El móvil que crea la partida es el que la lleva, así que no puede cerrarse del todo mientras se juega.
+En modo familia se pueden escribir preguntas propias para «¿Quién ha dicho eso?», antes de crear la partida o en la sala. Se quedan guardadas en el móvil que lleva la partida y salen también en las siguientes, hasta que se quiten de la lista. En los ajustes se puede hacer que no salgan.
+
+Las preguntas y las fotos van cifradas y no se guarda nada al cerrar la partida, salvo esas preguntas propias del modo familia. El móvil que crea la partida es el que la lleva, así que no puede cerrarse del todo mientras se juega.
 
 La música suena solo en el móvil que crea la partida, para que no se pisen unos a otros. El altavoz de arriba cambia entre todo, solo efectos y nada.
 

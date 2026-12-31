@@ -3,11 +3,19 @@
  H: lo que solo sabe este móvil (autores, votos, fotos). No se enseña en ningún sitio, ni a quien crea la partida. */
 const CABEN=16;
 let P=null,H=null,net=null,sec="",host=false;
-const SERIE={disf:true,rul:true,miente:true,pct:80,poli:2,int:0,np:1,beber:false,escr:false,imita:true,vueltas:1,wifi:false};
+const SERIE={disf:true,rul:true,miente:true,pct:80,poli:2,int:0,np:1,beber:false,escr:false,pro:true,vueltas:1,wifi:false};
 /* O: los ajustes de ahora. Los guardados son los que quedan para las próximas partidas; la app guarda además su copia, que no se pierde al cerrarla de golpe */
 const guardados=()=>{let a={};try{a=JSON.parse(APP?.lee?.()||"{}")}catch{}return{...SERIE,...disco.lee("o",{}),...a}};
 const guardaO=o=>{disco.pon("o",o);try{APP?.guarda?.(JSON.stringify(o))}catch{}};
 let O=guardados();const sinGuardar=()=>{const g=guardados();return Object.keys(SERIE).some(k=>O[k]!==g[k])};
+/* Las preguntas vuestras: todo lo que escribe cualquiera se queda en el móvil que lleva la partida hasta que se quite a mano. n: la partida en la que se escribió; de: quién, si no fue en este móvil */
+const TOPE=300,igual_=t=>t.toLowerCase().normalize("NFD").replace(/[^a-z0-9ñ]/g,"");
+let pre=(()=>{let a=disco.lee("pre",null);if(!Array.isArray(a))try{a=JSON.parse(APP?.leeDe?.("pre")||"[]")}catch{}return Array.isArray(a)?a.filter(x=>x?.t):[]})();
+const guardaPre=()=>{disco.pon("pre",pre);try{APP?.guardaEn?.("pre",JSON.stringify(pre))}catch{}if(P&&host)P.nm=propias().length};
+const propias=()=>pre.filter(x=>O.pro||x.n===sec).map(x=>x.t);
+const apuntaPre=(t,de="")=>{t=limpia(t,140);if(!t||pre.length>=TOPE||pre.some(x=>igual_(x.t)===igual_(t)))return false;pre.unshift({t,n:sec,...(de?{de}:{})});guardaPre();return true};
+/* Las que han escrito otros en esta partida no se enseñan hasta que salen */
+const tapada=x=>!!(x.de&&P&&P.f!=="fin"&&x.n===sec&&!H?.usP?.includes(x.t));
 const pj=id=>P?.pl.find(p=>p.id===id)||{n:"Alguien",id:"",c:0},vivos=()=>P.pl.filter(p=>p.on),fam=()=>P?.modo==="familia";
 const limpia=(s,n)=>String(s||"").replace(/\s+/g," ").trim().slice(0,n);
 let eK=0,eT=0;
@@ -17,7 +25,7 @@ function emite(){if(!host||!P)return;const e=Date.now()-eK;if(e<160){eT||=setTim
 let gT=0;function guardaMesa(){gT||=setTimeout(()=>{gT=0;if(host&&P)disco.pon("mesa",P.f==="fin"?null:{sec,P,H:{...H,fotos:{},vis:{}},k:Date.now()})},500)}
 function cambio(){emite();pinta()}
 const escena=(f,o={})=>{P.f=f;P.t++;P.pl.forEach(p=>p.ok=false);Object.assign(P,o)};
-const mesaNueva=modo=>{P={modo,f:"sala",t:1,k:0,pl:[],fuera:[],r:0,x:{},wifi:!!(APP&&O.wifi)};H={q:{},hechos:[],ult:{},vis:{},fotos:{},env:{},usP:[],usW:[],mias:[]}};
+const mesaNueva=modo=>{P={modo,f:"sala",t:1,k:0,pl:[],fuera:[],r:0,x:{},wifi:!!(APP&&O.wifi)};H={q:{},hechos:[],ult:{},vis:{},fotos:{},env:{},usP:[],usW:[],vis_:[]}};
 const ajustes=()=>{P.x=Object.fromEntries(Object.keys(SERIE).map(k=>[k,O[k]]))};
 
 /* ── Modo amigos ── */
@@ -68,12 +76,10 @@ setInterval(()=>{if(!host||P?.f!=="ruleta"||sinRed())return;const{l,i,e}=P.ru,s=
 
 /* ── Modo familia ── */
 function saca(l,us){let q=l.filter(x=>!us.includes(x));if(!q.length){us.length=0;q=l}const x=uno(q);us.push(x);return x}
-function pregunta(){ajustes();P.r++;H.re={};const l=[...PREGUNTAS,...H.mias,...H.mias,...H.mias],im=P.x.imita&&P.r%3===0,pv={};
- if(im){const o=mezcla(vivos().map(p=>p.id));o.forEach((id,i)=>pv[id]={im:o[(i+1)%o.length]})}
- escena("fpreg",{juego:"dicho",fq:saca(l,H.usP),im,pv,re:null})}
-function aVotar(){const l=mezcla(Object.entries(H.re));if(!l.length)return pregunta();H.fl=l;H.pv=P.pv;H.v={};escena("fvota",{fl:l.map(([,[t,d]])=>({t,d})),i:0,pv:{},re:null})}
-function destapa(){const au=H.fl[P.i][0],im=P.im?H.pv[au]?.im||"":"",v={...H.v};delete v[au];const g={};
- for(const i in v){if(v[i]===au)g[i]=(g[i]||0)+1;else g[au]=(g[au]||0)+(im&&v[i]===im?2:1)}for(const i in g)pj(i).pts=(pj(i).pts||0)+g[i];escena("fdest",{re:{id:au,d:P.fl[P.i].d,v,g,im}})}
+function pregunta(){ajustes();P.r++;H.re={};const m=propias();escena("fpreg",{juego:"dicho",fq:saca([...PREGUNTAS,...m,...m,...m],H.usP),pv:{},re:null})}
+function aVotar(){const l=mezcla(Object.entries(H.re));if(!l.length)return pregunta();H.fl=l;H.v={};escena("fvota",{fl:l.map(([,[t,d]])=>({t,d})),i:0,re:null})}
+function destapa(){const au=H.fl[P.i][0],v={...H.v};delete v[au];const g={};for(const i in v){const q=v[i]===au?i:au;g[q]=(g[q]||0)+1}
+ for(const i in g)pj(i).pts=(pj(i).pts||0)+g[i];escena("fdest",{re:{id:au,d:P.fl[P.i].d,v,g}})}
 function sigueDicho(){if(P.i+1<P.fl.length){H.v={};escena("fvota",{i:P.i+1,re:null})}else escena("fmarca",{re:null})}
 function infiltrado(){ajustes();P.r++;const cat=uno(Object.keys(PALABRAS)),w=saca(PALABRAS[cat],H.usW),ids=vivos().map(p=>p.id),inf=uno(ids);H.inf=inf;H.w=w;H.v={};let o=mezcla(ids);if(o[0]===inf)o.push(o.shift());
  const op=mezcla([w,...mezcla(PALABRAS[cat].filter(x=>x!==w)).slice(0,5)]);escena("iver",{juego:"inf",cat,ord:o,vu:1,op,pv:Object.fromEntries(ids.map(i=>[i,i===inf?{inf:1}:{w}])),re:null})}
@@ -82,7 +88,7 @@ function sigPista(){if(P.i+1<P.ord.length)P.i++;else if(P.vu<P.x.vueltas){P.vu++
 function cuentaInf(){const c={};Object.values(H.v).forEach(x=>c[x]=(c[x]||0)+1);const o=Object.entries(c).sort((a,b)=>b[1]-a[1]),caz=o[0]?.[0]===H.inf&&o[0][1]>(o[1]?.[1]||0);H.caz=caz;if(caz)escena("iadiv",{re:{id:H.inf}});else resInf(false)}
 function resInf(ok){const g={};for(const i in H.v)if(H.v[i]===H.inf&&i!==H.inf)g[i]=1;if(!H.caz)g[H.inf]=3;else if(ok)g[H.inf]=2;for(const i in g)pj(i).pts=(pj(i).pts||0)+g[i];escena("ires",{re:{id:H.inf,w:H.w,caz:H.caz,ok,v:H.v,g},pv:{}})}
 function familia(m,a){const p=pj(m.id),hay=id=>P.pl.some(x=>x.id===id);
- if(P.f==="fpreg"&&!p.ok&&a.r){const t=limpia(a.r[0],140);if(!t)return;H.re[m.id]=[t,!P.im&&hay(a.r[1])?a.r[1]:""];p.ok=true;return 1}
+ if(P.f==="fpreg"&&!p.ok&&a.r){const t=limpia(a.r[0],140);if(!t)return;H.re[m.id]=[t,hay(a.r[1])?a.r[1]:""];p.ok=true;return 1}
  if((P.f==="fvota"||P.f==="ivota")&&!p.ok&&hay(a.v)&&(P.f==="fvota"||a.v!==m.id)){H.v[m.id]=a.v;p.ok=true;return 1}
  if(P.f==="iver"&&!p.ok&&a.visto){p.ok=true;return 1}
  if(P.f==="ipista"&&a.dicho&&P.ord[P.i]===m.id)return sigPista(),1;
@@ -109,7 +115,7 @@ function recibe(m){if(!P||!m.id||P.fuera.includes(m.id))return;
  if(!p.on){p.on=true;c=true}
  if(!m.h&&p.h&&!m.fh){p.h="";c=true}
  for(const id of m.pide||[]){const f=H.fotos[id];if(f&&Date.now()-(H.env[id]||0)>1500){H.env[id]=Date.now();net?.di({ft:id,h:f.h,d:f.d})}}
- if(fam()){if(Array.isArray(m.mias)&&P.f==="sala"){(H.sug??={})[m.id]=m.mias.slice(0,8).map(x=>limpia(x,140)).filter(Boolean);H.mias=Object.values(H.sug).flat();if(P.nm!==H.mias.length){P.nm=H.mias.length;c=true}}}
+ if(fam()){if(Array.isArray(m.mias)&&P.f==="sala"){/* cada una se apunta una vez: si luego se quita de la lista, no vuelve */const n0=P.nm;for(const x of m.mias.slice(0,15)){const t=limpia(x,140),k=m.id+igual_(t);if(!t||(H.vis_??=[]).includes(k))continue;H.vis_.push(k);apuntaPre(t,p.n)}const q=propias().length;if(n0!==q){P.nm=q;c=true}}}
  else if(P.f!=="fin")for(const r in m.qs||{})if(+r===P.r&&P.f==="escribe"||+r===P.r+1){const l={};for(const b in m.qs[r])if(b!==m.id&&Array.isArray(m.qs[r][b]))l[b]=m.qs[r][b].slice(0,5).map(([t,d])=>[limpia(t,140),d&&d!==b&&P.pl.some(x=>x.id===d)?d:""]).filter(x=>x[0]);(H.q[r]??={})[m.id]=l}
  if(m.t===P.t&&m.a&&(fam()?familia:amigos)(m,m.a))c=true;
  const t=P.t;if(mira()===true||P.t!==t)c=true;
