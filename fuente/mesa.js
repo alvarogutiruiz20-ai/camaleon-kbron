@@ -3,7 +3,7 @@
  H: lo que solo sabe este móvil (autores, votos, fotos). No se enseña en ningún sitio, ni a quien crea la partida. */
 const CABEN=16;
 let P=null,H=null,net=null,sec="",host=false;
-const SERIE={disf:true,rul:true,miente:true,pct:80,poli:2,int:0,np:1,beber:false,escr:false,pro:true,vueltas:1,wifi:false};
+const SERIE={disf:true,rul:true,miente:true,pct:80,poli:2,det:"app",int:0,np:1,beber:false,escr:false,pro:true,vueltas:1,wifi:false};
 /* O: los ajustes de ahora. Los guardados son los que quedan para las próximas partidas; la app guarda además su copia, que no se pierde al cerrarla de golpe */
 const guardados=()=>{let a={};try{a=JSON.parse(APP?.lee?.()||"{}")}catch{}return{...SERIE,...disco.lee("o",{}),...a}};
 const guardaO=o=>{disco.pon("o",o);try{APP?.guarda?.(JSON.stringify(o))}catch{}};
@@ -67,7 +67,7 @@ function amigos(m,a){const p=pj(m.id);
  if(P.f!=="responde")return;let c;
  if(a.mi&&quedaPoli()&&!P.otra&&!P.rp&&!H.mv.includes(m.id)&&Date.now()>(H.calma||0)){H.mv.push(m.id);P.mi=H.mv.length;c=1;
   if(P.mi>=falta()){P.poli++;H.calma=Date.now()+6800;H.mv=[];H.rps={};H.esc=[];escena("responde",{mi:0,otra:true,res:"",nrp:0,esc:false,bum:(P.bum||0)+1})}}
- if(P.otra&&!P.rp&&a.rp&&!H.rps[m.id]){H.rps[m.id]=limpia(a.rp,140);P.nrp=Object.keys(H.rps).length;c=1}
+ if(P.otra&&!P.rp&&a.rp&&P.x.det!=="voz"&&!H.rps[m.id]){H.rps[m.id]=limpia(a.rp,140);P.nrp=Object.keys(H.rps).length;c=1}
  const e=P.otra&&!!a.esc&&!H.rps[m.id]&&!P.rp;if(e!==H.esc.includes(m.id)){H.esc=e?[...H.esc,m.id]:H.esc.filter(x=>x!==m.id);if(P.esc!==H.esc.length>0){P.esc=!P.esc;c=1}}
  return c}
 

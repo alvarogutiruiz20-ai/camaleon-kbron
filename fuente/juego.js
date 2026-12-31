@@ -86,7 +86,7 @@ const A={
 ve(x){if(x==="propias"){S.de=v;S.quit=null}v=x;if(x==="reglas")S.rg=P?[P.modo,0]:null;if(x==="inicio")modo="amigos";pinta();scrollTo(0,0)},
 guia(m){S.rg=[m,0];Son.toca("papel");pinta()},pasa(){S.rg[1]++;Son.toca("papel");pinta()},
 nueva(m){modo=m;if(!P){Kbron.sano=m==="familia";if(m==="familia")Son.toca("suelta")}v="crear";setTimeout(pinta,m==="familia"&&!calma?750:60)},
-op(k,x){O[k]=+x;if(host){ajustes();guardaMesa()}pinta()},ex(k){O[k]=!O[k];if(k==="wifi")guardaO({...guardados(),wifi:O.wifi});if(host){ajustes();guardaMesa()}pinta()},
+op(k,x){O[k]=typeof SERIE[k]==="string"?x:+x;if(host){ajustes();guardaMesa()}pinta()},ex(k){O[k]=!O[k];if(k==="wifi")guardaO({...guardados(),wifi:O.wifi});if(host){ajustes();guardaMesa()}pinta()},
 guardaaj(){guardaO(O);v=P?"sala":"inicio";pinta();scrollTo(0,0);aviso("Guardados. Tus próximas partidas empezarán así.")},desp(){Son.toca("papel")},quitapre(i){S.quit=[+i,pre[i]];pre.splice(+i,1);guardaPre();Son.toca("papel");if(host)emite();pinta()},repon(){if(!S.quit)return;pre.splice(...[S.quit[0],0,S.quit[1]]);S.quit=null;guardaPre();if(host)emite();pinta()},masguia(){S.rg=[S.rg[0],GUIA[S.rg[0]].length];Son.toca("papel");pinta()},finguia(){v=P?"sala":"inicio";pinta();scrollTo(0,0)},
 crea(){if(!nombre())return;sec=azar(8);host=true;mesaNueva(modo);ajustes();v="sala";rato.pon("en",sec);portazo();history.replaceState(null,"","#"+sec);setTimeout(conecta,90)},
 sigue(){const g=disco.lee("mesa");if(!g)return pinta();sec=g.sec;P=g.P;H=g.H;host=true;O={...O,...P.x};for(const p of P.pl){H.vis[p.id]=Date.now();p.h=""}const s=rato.lee("gente");if(s)gente=s;else{const m=P.pl[0];if(m&&!gente.some(x=>P.pl.some(p=>p.id===x.id)))gente=[{id:m.id,n:m.n}]}yo=gente[0].id;miCara();v="sala";portazo();conecta()},

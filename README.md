@@ -12,7 +12,7 @@ Los ajustes se cambian en la sala. Sin guardar valen para esa partida; con «Gua
 
 Para ver quién empieza, un revólver con un hueco por jugador y una sola bala va pasando de móvil en móvil: cada uno dispara en el suyo, tocando cualquier parte de la pantalla, y los demás ven que se está eligiendo turno. A quien le toque la bala, empieza a responder. Si alguien tarda 25 segundos, se dispara solo, y si ha perdido la conexión, pasa al siguiente. Se puede apagar en los ajustes.
 
-El botón ¡MIENTE! desbloquea la repregunta: si lo pulsa el 80 % o más, hay que decir la verdad y contestar además una repregunta anónima. Pasa dos veces por ronda como mucho, y se cambia en los ajustes.
+El botón ¡MIENTE! desbloquea la repregunta: si lo pulsa el 80 % o más, hay que decir la verdad y contestar además una repregunta anónima. Pasa dos veces por ronda como mucho, y se cambia en los ajustes. También se puede elegir que el detalle se pregunte en persona, de viva voz, en vez de escribirlo en la aplicación.
 
 En modo familia se pueden escribir preguntas propias para «¿Quién ha dicho eso?», antes de crear la partida o en la sala. Se quedan guardadas en el móvil que lleva la partida y salen también en las siguientes, hasta que se quiten de la lista. En los ajustes se puede hacer que no salgan.
 
